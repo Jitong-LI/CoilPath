@@ -1,0 +1,32 @@
+name: Bug report · 错误反馈
+description: Report a problem opening CoilPath, previewing or exporting. 反馈打开、预览或导出异常。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public report · 公开反馈** — For private feedback or commercial requests, email [jitong@dotmail.com](mailto:jitong@dotmail.com).
+        请勿上传客户模型、个人信息或保密资料。私密反馈与商用咨询请发邮件。中英文均可。
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment · 版本与环境
+      description: Include the CoilPath version, OS and Rhino or browser version. 请写明工具、系统和 Rhino 或浏览器版本。
+      placeholder: CoilPath 0.3.0-beta / macOS / Rhino 8.38
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 复现步骤
+      description: Which file did you open and what did you do next? 从打开的文件开始，按顺序描述操作。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results · 预期与实际结果
+      description: Include the error text or a redacted screenshot if helpful. 可附报错文字或脱敏截图。
+    validations:
+      required: true

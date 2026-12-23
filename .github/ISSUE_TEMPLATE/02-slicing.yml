@@ -1,0 +1,40 @@
+name: Slicing issue · 切片异常
+description: Report gaps, unexpected travel, turns or flow estimates. 反馈空层、空移、折返或挤出量异常。
+title: "[Slicing] "
+labels: ["slicing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public report · 公开反馈** — Use a built-in example or a simplified model you can share. For private feedback or licensing, email [jitong@dotmail.com](mailto:jitong@dotmail.com).
+        请优先使用内置案例或可公开的简化模型。不要上传客户图纸、保密模型或私人信息。中英文均可。
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and OS · 版本与系统
+      placeholder: CoilPath 0.3.0-beta / Rhino 8.38 / macOS
+    validations:
+      required: true
+  - type: input
+    id: geometry
+    attributes:
+      label: Model and units · 模型与单位
+      description: Name the example or describe the input geometry and document units. 填写案例名，或描述几何类型和文档单位。
+      placeholder: Inclined.3dm / Brep / mm
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: Slicing settings · 切片设置
+      description: Include height, width and any changed settings. 请写明层高、线宽和改动过的参数。
+      placeholder: H 2 mm / W 4 mm / Auto R / k 0.5
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong? · 哪一步出现异常？
+      description: Give the steps, expected path, affected layers and group 09 summary if available. 请描述操作、预期路径和异常层号，可附 09 组摘要或脱敏截图。
+    validations:
+      required: true

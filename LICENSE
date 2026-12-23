@@ -1,0 +1,106 @@
+CoilPath 非商业使用许可 1.0
+Copyright © 2026 Jitong-LI
+原项目 https://github.com/Jitong-LI/CoilPath
+商业授权联系邮箱 jitong@dotmail.com
+
+一、范围
+本许可适用于权利人有权许可、随本许可提供的 CoilPath 源代码、Grasshopper
+定义、查看器、文档及示例。第三方软件、外部链接内容及另有权利声明的材料
+按各自条款处理。法律允许无须取得许可的使用不受本许可限制。
+
+二、非商业使用
+遵守本许可时，你可以免费为非商业目的运行、研究、复制、修改、展示和分发
+上述材料及其修改版。个人学习、非商业教学和非商业研究是常见例子。是否属于
+商业使用取决于实际目的，包括是否旨在取得商业利益或金钱报酬，不能只看使用
+者的组织性质或软件是否免费提供。
+
+三、保留来源
+分发全部或部分材料（含修改版、编译版本和嵌入其他工具的版本）时，须一并
+提供本许可、原有版权声明、项目名 CoilPath、原作者 Jitong-LI 及原项目完整
+网址。须在用户易见的 README、关于页面或相当位置明确标明这些来源信息。
+单独分发 GH 定义或网页时，须在画布或页面内保留可见的来源说明。后续再分发
+仍须遵守这些要求，不得通过改名或重新打包取消它们。
+
+分发修改版时，还须明确标注“基于 CoilPath 修改”或意思相同的文字，列出修改者、
+修改日期和主要改动。不得暗示原作者认可、维护或担保该版本。自行添加的独立
+内容可另行约定，但不得将原项目材料重新授权为可自由商用。私人修改无须公开，
+本许可不强制公开修改版源代码。
+
+四、公开引用
+在本许可授权范围内公开引用、展示或复用项目材料或其修改版时，应在图注、
+署名、参考文献或其他易见位置注明 CoilPath、Jitong-LI 和原项目网址。引用
+修改版应同时说明它基于 CoilPath。仅报告使用工具得出的独立研究成果时，欢迎
+使用 CITATION.cff 中的引用格式。不要求在独立设计或打印物上添加标志。
+
+五、商业授权
+商业使用须事先联系权利人 Jitong-LI 并取得单独书面许可。包括用于收费设计、
+客户交付、商业生产、付费打印服务、企业商业研发以及集成到商业产品或服务。
+免费试用、公开代码、保留署名或使用改版均不构成商业授权。商业授权以另行
+签署或书面确认的条款为准。
+
+六、输出、责任与终止
+用户自己的输入及不含本项目受保护材料的独立输出，不因使用本工具而自动受本
+许可约束。为商业目的运行本工具生成这些输出仍需事先取得商业授权。
+在法律允许范围内，材料按现状提供，不作担保。使用者应自行验证结果及其用途。
+违反本许可时，须停止未经许可的使用和分发。未明确授予的权利由权利人保留。
+
+CoilPath Noncommercial License 1.0
+Copyright © 2026 Jitong-LI
+Original project https://github.com/Jitong-LI/CoilPath
+Commercial permission requests go to jitong@dotmail.com
+
+1. Scope
+These terms cover the CoilPath source code, Grasshopper definitions, viewer,
+documentation and examples supplied under this license to the extent the
+rights holder can license them. Third-party software, linked content and
+materials bearing separate notices remain subject to their own terms.
+Nothing here restricts uses that applicable law allows without permission.
+
+2. Noncommercial use
+Subject to these terms, you may run, study, copy, modify, display and
+distribute the materials and modifications free of charge for noncommercial
+purposes. Examples include personal learning, noncommercial teaching and
+noncommercial research. Consider the actual purpose, including whether the
+use seeks commercial advantage or monetary compensation. The type of
+organization and the price of the software alone do not decide this.
+
+3. Attribution and origin
+When distributing any part of the materials, including modified, compiled
+and embedded versions, include this license, the original copyright notices,
+the name CoilPath, the original author Jitong-LI and the full original project
+URL above. Display these credits prominently in a README, About screen or
+equivalent location. A standalone GH definition or web page must also show
+these credits on the canvas or page. The same requirements apply to further
+redistribution, including renamed and repackaged copies.
+
+For modified versions, also state "Based on CoilPath" or equivalent, identify
+the modifier and date, and summarize the main changes. Do not imply that the
+original author endorses, maintains or warrants your version. Independent
+additions may carry separate terms, but the original materials cannot be
+relicensed for unrestricted commercial use. Private changes need not be
+published. Distribution does not require disclosure of modified source code.
+
+4. Public references
+When publicly quoting, displaying or reusing the materials or modifications
+under this license, credit CoilPath, Jitong-LI and the original project URL in
+a caption, credits, references or similarly visible place. Identify modified
+versions as based on CoilPath. For independent research results obtained
+using the tool, citation using CITATION.cff is appreciated. No branding is
+required on independent designs or printed objects.
+
+5. Commercial permission
+Contact the rights holder Jitong-LI for separate written permission before
+any commercial use. Examples include paid design work, client deliverables,
+commercial production, paid printing services, commercial R&D and integration
+into commercial products or services. Free trials, public source, attribution
+and use of a modified version do not confer commercial permission.
+Commercial terms are those separately agreed in writing.
+
+6. Outputs, responsibility and termination
+Your inputs and independent outputs that do not contain protected project
+materials do not automatically fall under these terms. Running the tool for
+a commercial purpose to create them still requires prior commercial permission.
+To the extent permitted by law, the materials are provided as is without
+warranties. You are responsible for validating the results for your use.
+If you breach these terms, stop unauthorized use and distribution.
+All rights not expressly granted are reserved.

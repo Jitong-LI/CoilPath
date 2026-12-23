@@ -1,0 +1,478 @@
+{
+  "rhino": "8.38.26343.13002",
+  "sha256": "e39b26160ee612b1c5c83a629eb8c26e5b9d34748a9c21b80b6cda8e61b80a52",
+  "cases": [
+    {
+      "name": "first-open",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "inclined-import",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "auto-radius",
+      "sections": 40,
+      "passes": 40,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 40,
+      "commands": 4708,
+      "end": [
+        75.0,
+        0.0,
+        97.5
+      ]
+    },
+    {
+      "name": "vase",
+      "sections": 50,
+      "passes": 49,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 49,
+      "commands": 12545,
+      "end": [
+        7.499,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "inspect-one",
+      "sections": 50,
+      "passes": 49,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 1,
+      "commands": 12545,
+      "end": [
+        7.499,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "no-bead",
+      "sections": 50,
+      "passes": 49,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 0,
+      "commands": 12545,
+      "end": [
+        7.499,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "no-texture",
+      "sections": 50,
+      "passes": 49,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 0,
+      "commands": 7498,
+      "end": [
+        8.1118,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "rib-count",
+      "sections": 50,
+      "passes": 49,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 0,
+      "commands": 18817,
+      "end": [
+        7.499,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "vase-planar",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 0,
+      "commands": 5775,
+      "end": [
+        8.1118,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "open-wall",
+      "sections": 30,
+      "passes": 30,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 30,
+      "commands": 1740,
+      "end": [
+        0.0,
+        0.0,
+        58.0
+      ]
+    },
+    {
+      "name": "fixed-wall",
+      "sections": 30,
+      "strokes": 30,
+      "travel": 29,
+      "commands": 0
+    },
+    {
+      "name": "mixed",
+      "sections": 80,
+      "strokes": 61,
+      "travel": 60,
+      "commands": 0
+    },
+    {
+      "name": "mixed-allow",
+      "sections": 80,
+      "passes": 80,
+      "strokes": 61,
+      "travel": 60,
+      "meshes": 80,
+      "commands": 7590,
+      "end": [
+        54.337,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "layer-height",
+      "sections": 20,
+      "passes": 20,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 20,
+      "commands": 1160,
+      "end": [
+        0.0,
+        0.0,
+        57.0
+      ]
+    },
+    {
+      "name": "remainder",
+      "sections": 17,
+      "passes": 17,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 17,
+      "commands": 986,
+      "end": [
+        96.0,
+        0.0,
+        56.0
+      ]
+    },
+    {
+      "name": "import-vase",
+      "sections": 48,
+      "passes": 47,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 47,
+      "commands": 12033,
+      "end": [
+        5.715,
+        0.0,
+        94.0
+      ]
+    },
+    {
+      "name": "import-open",
+      "sections": 48,
+      "passes": 48,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 48,
+      "commands": 4416,
+      "end": [
+        0.0,
+        0.0,
+        94.0
+      ]
+    },
+    {
+      "name": "slot-vessel",
+      "sections": 48,
+      "passes": 48,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 48,
+      "commands": 4177,
+      "end": [
+        0.0,
+        0.0,
+        94.0
+      ]
+    },
+    {
+      "name": "slot-no-lookahead",
+      "sections": 48,
+      "strokes": 29,
+      "travel": 28,
+      "commands": 0
+    },
+    {
+      "name": "inclined-rim",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5164,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "inclined-arc",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "arc-inspect",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 1,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "flow-estimate",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 1,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "supply-cap",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 1,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "round-ends",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "rectangle",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "measured-volume",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5902,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "return-to-direct",
+      "sections": 50,
+      "passes": 50,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 50,
+      "commands": 5164,
+      "end": [
+        76.0,
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "large-offset",
+      "sections": 5,
+      "passes": 5,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 5,
+      "commands": 10,
+      "end": [
+        650.0,
+        0.0,
+        8.0
+      ]
+    },
+    {
+      "name": "change-width",
+      "sections": 5,
+      "passes": 5,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 5,
+      "commands": 10,
+      "end": [
+        650.0,
+        0.0,
+        8.0
+      ]
+    },
+    {
+      "name": "gap",
+      "sections": 4,
+      "strokes": 2,
+      "travel": 1,
+      "commands": 0
+    },
+    {
+      "name": "touching-parts",
+      "sections": 2,
+      "strokes": 2,
+      "travel": 1,
+      "commands": 0
+    },
+    {
+      "name": "split-mesh",
+      "sections": 4,
+      "strokes": 2,
+      "travel": 1,
+      "commands": 0
+    },
+    {
+      "name": "mesh",
+      "sections": 5,
+      "passes": 5,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 5,
+      "commands": 19,
+      "end": [
+        30.0,
+        0.0,
+        8.0
+      ]
+    },
+    {
+      "name": "recover",
+      "sections": 50,
+      "passes": 49,
+      "strokes": 1,
+      "travel": 0,
+      "meshes": 49,
+      "commands": 12545,
+      "end": [
+        7.499,
+        0.0,
+        98.0
+      ]
+    }
+  ],
+  "rejected": [
+    "missing-geometry",
+    "invalid-inspection",
+    "thin",
+    "empty",
+    "radius-too-large",
+    "invalid-profile-dimensions"
+  ],
+  "file_checks": [
+    "first-open",
+    "vase",
+    "open-wall",
+    "mixed-allow",
+    "slot-vessel",
+    "flow-estimate"
+  ],
+  "blocked": [
+    "touching-parts",
+    "split-mesh",
+    "fixed-wall",
+    "mixed",
+    "gap",
+    "slot-no-lookahead"
+  ]
+}

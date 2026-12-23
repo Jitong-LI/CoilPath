@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.rhl
+CoilPath-output/
+.test-*/
+tests/rhino.log
+
+/*.3dm
+/*.3dmbak
+*.gh.bak

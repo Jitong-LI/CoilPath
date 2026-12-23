@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoilPath · 喷嘴轨迹预览</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f8f7f2;--ink:#252e2b;--quiet:#616a66;--hair:#deded5;--clay:#ae4d2e;--green:#214f45}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+main{padding:0 4.6%;max-width:1630px;margin:auto}
+nav,header,.row,.toolbar,.seg{display:flex;align-items:center;gap:12px}
+nav{height:83px;border-bottom:1px solid var(--hair)}
+.brand{font-size:25px;font-weight:680;letter-spacing:-1px}
+.ver{font:12px ui-monospace,monospace;color:var(--quiet);letter-spacing:.08em}
+.spacer{flex:1}
+button,.open{font:inherit;font-size:14px;cursor:pointer;color:inherit;background:none;border:1px solid var(--hair);padding:8px 16px;border-radius:7px;transition:background .15s}
+button:hover,.open:hover{background:#ebe9df}
+.open{background:var(--green);color:white;border-color:transparent}
+.open:hover{background:#366358}
+input{accent-color:var(--clay);cursor:pointer}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.open:focus-within{outline:2px solid #bb592b;outline-offset:2px}
+header{padding:26px 0 22px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.4vw,35px);letter-spacing:-.04em;font-weight:620}
+.seg{flex-wrap:wrap;gap:4px;background:#e9e9e1;padding:4px;border-radius:9px}
+.seg button{border:0;padding:7px 17px}
+.seg .active{background:#fff;box-shadow:0 1px 3px #3528211a;color:#8d3921;font-weight:580}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,28%);gap:3%}
+.stage{border-radius:15px;overflow:hidden;position:relative;isolation:isolate;background:radial-gradient(ellipse at 54% 48%,#fffdf6 0,#efede5 67%,#e5e3dc 100%);height:clamp(485px,65vh,870px);display:flex;flex-direction:column}
+.stage:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#37413917 .85px,transparent .9px);background-size:18px 18px;z-index:-2}
+.stage:after{content:'';position:absolute;bottom:2%;left:23%;width:54%;height:17%;background:radial-gradient(ellipse,#4d342743,transparent 69%);filter:blur(10px);z-index:-1}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;position:absolute;inset:0}
+canvas:active{cursor:grabbing}
+.top,.bottom{position:absolute;display:flex;align-items:center;left:18px;right:18px;gap:8px;pointer-events:none}
+.top{top:18px}.bottom{bottom:16px;color:#5b615d;font-size:13px}
+.stage button{background:#fcfbf6ed;pointer-events:auto;border-color:#d6d4c9;padding:6px 12px;font-size:13px}
+.stage .tag{font:12px ui-monospace,monospace;letter-spacing:.05em;max-width:60%;word-break:break-all;background:#f9f8f0bf;padding:6px 10px;border-radius:5px}
+.toolbar{padding:17px 0;justify-content:space-between}
+.toolbar input{flex:1;min-width:0}
+#progress{width:75px;text-align:right;font:14px ui-monospace,monospace}
+aside{display:flex;flex-direction:column;gap:19px;padding-top:5px}
+.kicker{font-size:12px;color:var(--clay);letter-spacing:.1em;font-weight:620}
+h2{font-size:23px;letter-spacing:-.03em;line-height:1.45;margin:6px 0 8px}
+p,.sub{color:var(--quiet);font-size:14px}
+dl{display:grid;margin:0;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);gap:19px 15px;padding:18px 0}
+dt{color:var(--quiet);font-size:13px}
+dd{margin:2px 0 0;font-size:22px;font-variant-numeric:tabular-nums;font-weight:570}
+dd small{font-weight:430;font-size:13px;margin-left:5px;color:var(--quiet)}
+h3{font-size:15px;font-weight:600}
+pre{background:#263633;color:#e4efe6;padding:15px;border-radius:9px;overflow:auto;font:12px/1.75 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;margin:10px 0 0}
+footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:18px 0 28px;border-top:1px solid var(--hair);font-size:12px;color:var(--quiet);margin-top:16px}
+#error{color:#9f3014;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:820px){main{padding:0 4%}.grid{grid-template-columns:1fr;gap:12px}nav{height:68px;gap:8px}.ver{display:none}.stage{height:54vh;min-height:365px}header{padding:16px 0;flex-wrap:wrap;gap:7px}.seg button{font-size:13px;padding:7px 12px}.top,.bottom{left:12px;right:12px}.bottom{font-size:11px}aside{gap:14px}.toolbar{gap:8px}.toolbar button{padding:6px 10px}}
+[hidden]{display:none!important}
+body,button,input,select{font-variant-numeric:tabular-nums}
+nav{height:68px}header{padding:18px 0}
+.grid{grid-template-columns:minmax(0,1fr) minmax(333px,29%);gap:2.5%}
+.stage{height:clamp(484px,66vh,850px);border:1px solid #e1e1d6}
+.tag{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+aside{padding:0;min-width:0;gap:13px}
+dl{grid-template-columns:repeat(3,1fr);gap:10px;padding:11px 0}
+h2{margin:2px 0 4px}dd{font-size:18px;line-height:1.4}dd small{margin-left:3px}
+#lang{padding-inline:12px}
+#turnBox{background:#eeeee6;border-radius:12px;padding:14px}
+select{background:#fffefa;border:1px solid #d6d4c9;padding:5px;border-radius:6px;font:inherit;color:inherit;min-width:0}
+#turnBox button,#turnBox select{font-size:13px;padding:5px 9px}
+#turnBox button{background:#fffefa}#turnBox button:hover{background:#e9e6dc}
+#turnBox #zoom{background:var(--green);color:white;flex:1}
+.row{gap:7px}
+#selectTurn{margin:9px 0}
+#arcNo{font-size:12px;color:var(--quiet)}
+#plot{width:100%;display:block;overflow:visible}
+#gain{min-width:40px;flex:1}
+#gainRow{font-size:13px;gap:8px}
+#gainV{font-size:14px;color:var(--clay)}
+#readout,#hint{font-size:13px;line-height:1.6}
+#readout{padding:7px 0 4px}
+#hint{color:var(--quiet)}
+details{font-size:13px;color:var(--quiet)}summary{cursor:pointer;color:var(--green)}
+details p{font-size:13px;margin:8px 0}
+#help{margin-bottom:12px}
+footer{margin-top:5px}
+.bottom>span:first-child{background:#fcfbf6e3;padding:3px 8px;border-radius:5px}
+#metadata{font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+#turnBox button:disabled{opacity:.5}
+#turnBox #zoom{white-space:nowrap}
+#turn{flex:1}
+#readout{font-variant-numeric:tabular-nums}
+#selectTurn button{font-family:inherit}
+#error:not(:empty){padding:10px 14px;margin-bottom:13px;background:#fff0e6;border-radius:8px}
+.stage button{white-space:nowrap}
+button:disabled{cursor:default;opacity:.6}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+@media(max-width:1000px){header{flex-wrap:wrap}.seg button{padding-inline:10px}}
+@media(max-width:820px){
+ .grid{grid-template-columns:minmax(0,1fr)}.stage{min-height:335px;height:clamp(335px,52vh,110vw)}
+ nav{height:60px}.brand{font-size:20px}.open,#lang{font-size:13px;padding:7px}
+ nav svg{width:26px}
+ .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+ .seg button{padding:6px 2px;font-size:12px;line-height:1.45}
+ header{gap:8px;padding:12px 0}.toolbar{padding:12px 0}
+ #plot{max-height:145px}#turnBox{padding:12px}
+}
+@media(max-width:390px){#turnBox button,#turnBox select{padding:5px}nav svg{display:none}}
+#guideLine{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+footer a{color:var(--green);text-underline-offset:3px}#turnBox p{margin-top:4px}</style>
+<main>
+<nav><svg width="34" height="36" viewBox="0 0 36 38" fill="none" stroke="#ae4d2e" stroke-width="3" stroke-linecap="round"><path d="M11 4H26C32 4 33 11 27 11H9C3 11 2 18 8 18H29C36 18 35 25 29 25H6C1 25 2 33 8 33H26"/></svg><span class="brand">CoilPath</span><span class="ver">/　0.3　GRASSHOPPER</span><span class="spacer"></span>
+<button id="lang" data-en="中文">English</button>
+<label class="open"><span data-en="Import files">导入文件</span><input type="file" id="input" multiple accept=".gcode,.txt,.nc,.csv" aria-describedby="guide"></label></nav>
+<header><h1 data-en="Toolpath preview">喷嘴轨迹预览</h1><span class="spacer"></span>
+<div class="seg"><button id="inclined" data-en="Sloped rim">斜口折返</button><button id="vase" data-en="Spiral vase">螺旋花瓶</button><button id="wall" data-en="Wave wall">往返波浪墙</button><button id="slot" data-en="Side slot">侧开口</button></div></header>
+<p id="error" role="status"></p>
+<div class="grid">
+<div>
+<div class="stage"><canvas id="canvas" tabindex="0" aria-label="三维轨迹"></canvas>
+<svg id="guideLine" aria-hidden="true"></svg><div class="top"><span class="tag" id="file"></span><span class="spacer"></span><button id="toggle"></button></div>
+<div class="bottom"><span data-en="Drag to rotate · Scroll to zoom">拖动旋转 · 滚轮缩放</span><span class="spacer"></span><button id="reset" data-en="Fit view">全貌复位</button></div></div>
+<div class="toolbar"><button id="play"></button><input type="range" id="slide" min="1" value="1" max="1" aria-label="运动进度"><span id="progress"></span></div>
+<details id="help"><summary data-en="Opening your own toolpath">如何查看自己的切片结果</summary>
+<p id="guide" data-en="Slice your model in CoilPath.gh first. Import one exported .gcode file and optionally its matching .flow.csv together. For a loaded path, you can also import the CSV alone. Geometry files such as .3dm belong in Rhino.">先在 CoilPath.gh 中切片。选择「导入文件」，可同时选取导出的 .gcode 和匹配的 .flow.csv，也可以先打开运动文件，再单独导入流量表。请在 Rhino 中打开 .3dm 等几何文件。</p>
+<p data-en="Playback follows command order, not elapsed print time. Blue denotes travel. The first path point is the local origin. The preview uses nominal geometry without material deformation, collision or sag simulation.">回放按指令进度显示，不代表实际用时。蓝色为空移，首个路径点为局部零点。模型按名义截面显示，未模拟材料形变、碰撞和下垂。</p></details>
+</div>
+<aside>
+<div><div class="kicker" id="kind"></div><h2 id="status"></h2><p id="note"></p></div>
+<dl><div><dt data-en="Slices">截线层数</dt><dd id="n"></dd></div><div><dt data-en="Travels">空移次数</dt><dd id="idle"></dd></div><div><dt data-en="Arc turns">圆弧折返</dt><dd id="count"></dd></div><div><dt data-en="Layer height">层高</dt><dd id="h"></dd></div><div><dt data-en="Width">线宽</dt><dd id="w"></dd></div><div><dt data-en="Path length">行程总长</dt><dd id="distance"></dd></div></dl>
+<div id="turnBox" hidden>
+<div class="row"><h3 data-en="Inspect a turn">折返检查</h3><span class="spacer"></span><span id="arcNo"></span></div>
+<div class="row" id="selectTurn"><button id="prev">←</button><select id="turn"></select><button id="next">→</button><button id="zoom"></button></div>
+<div id="flow" hidden>
+<div id="readout"></div>
+<svg id="plot" viewBox="0 0 300 102" role="img" aria-label="流量曲线"></svg>
+<div class="row" id="gainRow"><label for="gain" data-en="Gain">重叠补偿</label><input type="range" id="gain" min="0" max="1" step="0.01"><output id="gainV" for="gain"></output><button id="restore" data-en="Restore">还原</button></div>
+<p id="hint"></p>
+</div>
+<p id="noFlow"></p>
+</div>
+<details id="commandsBox"><summary><span data-en="Motion">运动指令</span>　<span id="layer"></span>　<span id="steps"></span></summary><p id="metadata"></p><pre id="commands"></pre></details>
+</aside></div>
+<footer><span><a href="https://github.com/Jitong-LI/CoilPath" target="_blank" rel="noopener noreferrer">CoilPath · Jitong-LI</a> · <a href="https://github.com/Jitong-LI/CoilPath/issues/new/choose" target="_blank" rel="noopener noreferrer" data-en="Feedback">反馈</a> · <a href="https://github.com/Jitong-LI/CoilPath/discussions" target="_blank" rel="noopener noreferrer" data-en="Discussions">讨论</a> · <a href="LICENSE" data-en="Noncommercial use">非商业使用</a> · <a href="mailto:jitong@dotmail.com?subject=CoilPath%20Commercial%20License" data-en="Commercial enquiries">商用联系</a></span><span data-en="Local preview only · No extrusion commands or machine connection">仅本地预览 · 不含挤出指令，不连接设备</span><span>XYZ · mm　/　F · mm/min</span></footer>
+</main>
+<script>
+'use strict';
+const samples=__SAMPLES__,sampleFlow=__FLOW__;
+const $=id=>document.getElementById(id), c=$('canvas'), gl=c.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true});
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),norm=a=>Math.hypot(...a),unit=a=>a.map(x=>x/(norm(a)||1));
+let program,buf,job,angle,tilt,zoom,line=false,active=false,rot,focus;
+function init(){
+ if(!gl) return;
+ program=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,`
+ attribute vec3 p,n;
+ uniform mat3 view;
+ uniform vec3 center,scale;
+ uniform float wire;
+ varying vec3 normal,position;
+ varying float axis;
+ void main(){
+   normal=view*n; position=p; axis=abs(n.z);
+   gl_Position=vec4((view*(p-center))*scale,1.);
+   gl_PointSize=8.;
+ }`],[gl.FRAGMENT_SHADER,`
+ precision highp float;
+ varying vec3 normal,position; varying float axis;
+ uniform float wire;
+ void main(){
+   vec3 N=normalize(normal);
+   float light=max(0.,dot(N,normalize(vec3(-.52,.74,.67))));
+   float edge=pow(1.-abs(N.z),3.);
+   float grain=fract(sin(dot(floor(position*7.),vec3(12.329,34.18,16.41)))*532.713);
+   vec3 col=mix(vec3(.35,.155,.095),vec3(.91,.59,.39),.20+.84*light);
+   col*=1.-.31*pow(axis,4.);
+   col+=.10*edge+.031*(grain-.5);
+   if(wire==1.)col=vec3(.51,.21,.10);
+   if(wire==2.)col=vec3(.055,.46,.73);
+   if(wire==3.)col=vec3(.07,.46,.29);
+   gl_FragColor=vec4(col,1.);
+ }`]]){
+  const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));
+  gl.attachShader(program,sh);
+ }
+ gl.linkProgram(program);gl.useProgram(program);
+ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ for(const [name,offset] of [['p',0],['n',12]]){
+   const id=gl.getAttribLocation(program,name);
+   gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,3,gl.FLOAT,false,24,offset);
+ }
+ gl.enable(gl.DEPTH_TEST);
+}
+let en=false, inspecting=false, arcIndex=0, problem='';
+const t=(zh,eng)=>en?eng:zh, names=['vase','wall','slot','inclined'];
+const errors={
+ format:['请使用 CoilPath 导出的运动文件，模型请在 Rhino 打开。','Use a CoilPath motion export. Open geometry in Rhino.'],
+ point:['运动数据不完整或格式无效，请检查导出文件。','Invalid or incomplete motion data. Check your export.'],
+ count:['请选择包含 2 至 160 万个运动点的文件。','Choose a motion file with 2 to 1,600,000 points.'],
+ flow:['流量表数据无效或与路径不符。请选取同次导出的 .flow.csv。','Invalid or mismatched flow table. Select the .flow.csv from this export.'],
+ select:['请选择一个运动文件，可附带一份流量表。也可单独加载当前路径的 CSV。','Select one motion file with an optional flow table, or just the CSV for the current path.'],
+ size:['单个文件不能超过 80 MB。','Each file must be 80 MB or smaller.'],
+ read:['无法读取文件，请检查文件后重试。','Could not open the file. Check your export and try again.'],
+ gl:['当前未提供 WebGL，显示简化预览。','WebGL unavailable. Showing a simplified preview.'],
+ limit:['超过 14 万个路径点，仅显示中心线。','More than 140,000 points. Showing the centerline only.']
+};
+function verify(ok,id='point'){if(!ok)throw Error(id)}
+function parse(text){
+ const rows=text.trim().split(/\r?\n/),head=text.slice(0,800).match(/; H=([\d.]+) W=([\d.]+) slices=(\d+)/);
+ verify(/^; (?:CoilPath|SiltPath) /.test(rows[0])&&head,'format');
+ const h=+head[1],w=+head[2],n=+head[3];
+ const profile=Number(text.slice(0,800).match(/^; PROFILE ([12])\r?$/m)?.[1]||0);
+ verify(h>0&&w>0&&n>0&&Number.isFinite(h+w+n)&&(profile!==1||w>=h));
+ const pts=[],jump=[],cmd=[],layer=[],kinds=new Set(),lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+ let z=1,tr=false,dist=0,idles=0,arc;
+ const turns=new Map(),arcs=[];
+ for(const row of rows){
+   if(row.startsWith('; LAYER ')){
+     const p=row.trim().split(/\s+/);z=+p[2];kinds.add(p[3]);
+     verify(Number.isInteger(z)&&z>=1&&z<=n);
+   }
+   if(row.startsWith('; TURN ')){
+     const match=row.match(/ R=([\d.]+) STEPS=(\d+)$/);
+     verify(match&&+match[1]>0&&+match[2]>1&&pts.length>0&&!arc);
+     arc={start:pts.length-1,steps:+match[2],r:+match[1],layer:z};
+     turns.set(arc.start,arc.steps);
+   }
+   if(row.startsWith('; RIM ')&&arc){
+     const total=+row.split(' ')[2];
+     verify(Number.isInteger(total)&&total>=arc.steps);
+     arc.end=arc.start+total;arcs.push(arc);arc=null;
+   }
+   if(row.startsWith('; TRAVEL')){tr=true;idles++}
+   if(row.startsWith('; RESUME'))tr=false;
+   if(row.startsWith(';')||row==='G21'||row==='G90'||!row.trim())continue;
+   const point=row.trim().match(/^G1 X(-?[\d.]+) Y(-?[\d.]+) Z(-?[\d.]+) F([\d.]+)$/);
+   verify(point&&+point[4]>0&&Number.isFinite(+point[4]));
+   const a=point.slice(1,4).map(Number);
+   verify(a.every(Number.isFinite));
+   verify(pts.length<1600000,'count');
+   if(pts.length)dist+=norm(sub(a,pts[pts.length-1]));
+   a.forEach((x,i)=>{lo[i]=Math.min(lo[i],x);hi[i]=Math.max(hi[i],x)});
+   pts.push(a);jump.push(tr);cmd.push(row);layer.push(z);
+ }
+ verify(pts.length>=2,'count');
+ verify(!arc&&arcs.every(a=>a.end<pts.length&&layer[a.end]===a.layer)&&dist>0&&Number.isFinite(dist));
+ const kind=kinds.size>1?'MIXED':[...kinds][0];
+ const origin=text.slice(0,900).match(/^; ORIGIN_MM X=([-\d.]+) Y=([-\d.]+) Z=([-\d.]+)/m)?.slice(1).map(Number);
+ const flowMeta=text.slice(0,900).match(/^; FLOW .*$/m)?.[0]||'';
+ const field=key=>Number(flowMeta.match(new RegExp(' '+key+'=([0-9.]+)'))?.[1]);
+ return {pts,jump,cmd,layer,idles,kind,dist,turns,arcs,profile,h,w,n,origin,metaGain:field('GAIN'),area:field('EFFECTIVE_MM2'),mid:lo.map((x,i)=>(x+hi[i])/2),span:sub(hi,lo)};
+}
+// Validate the entire sidecar before replacing the current selection. Coordinates
+// distinguish exports which happen to have the same number of layers and turns.
+function readFlow(text,j){
+ const rows=text.trim().split(/\r?\n/),keys=rows.shift().split(',');
+ const required='layer segment x_end_mm y_end_mm z_end_mm ds_mm s_mid_mm overlap_pct gain feed_mm_min base_ml_min target_ml_min profile_id effective_mm2'.split(' ');
+ const cols=required.map(k=>keys.indexOf(k)),check=ok=>verify(ok,'flow');
+ check(cols.every(i=>i>=0)&&rows.length>0&&j.arcs.length);
+ let cursor=0;
+ const table=j.arcs.map(a=>{
+   const parts=[];
+   let L=0,gain,base;
+   for(let i=a.start+a.steps+1;i<=a.end;i++){
+     const fields=rows[cursor++]?.split(',');
+     check(fields&&fields.length===keys.length);
+     const nums=cols.map(index=>fields[index].trim()===''?NaN:+fields[index]);
+     check(nums.every(Number.isFinite));
+     const [layer,segment,x,y,z,ds,s,overlap,k,f,q,target,profile,area]=nums;
+     check(layer===a.layer&&segment===parts.length+1&&norm(sub([x,y,z],j.pts[i]))<.0001);
+     check(ds>0&&Math.abs(ds-norm(sub(j.pts[i],j.pts[i-1])))<.0001&&Math.abs(s-L-ds/2)<.001);
+     check(k>=0&&k<=1&&overlap>=0&&overlap<=100&&profile===j.profile&&q>0&&area>0);
+     check(Math.abs(q*(1-k*overlap/100)-target)<.0001&&Math.abs(q-f*area/1000)<.0001);
+     check(Math.abs(f-Number(j.cmd[i].split(' F')[1]))<.0001);
+     if(Number.isFinite(j.metaGain))check(Math.abs(k-j.metaGain)<.0001);
+     if(Number.isFinite(j.area))check(Math.abs(area-j.area)<.0001);
+     if(parts.length)check(gain===k&&q===base);
+     gain=k;base=q;L+=ds;
+     parts.push({ds,s,overlap});
+   }
+   return parts.length?{parts,L,gain,base}:null;
+ });
+ check(cursor===rows.length);
+ return table;
+}
+function geometry(){
+ if(!gl)return;
+ const {pts,jump,w,h,profile}=job, N=pts.length;
+ const capsule=profile===1 && w>h, rings=profile===2?16:capsule?14:12;
+ const section=Array.from({length:rings},(_,j)=>{
+   let x=Math.cos(j*Math.PI*2/rings), y=Math.sin(j*Math.PI*2/rings);
+   if(capsule){
+     const sign=j<7?1:-1, a=Math.PI*((j%7)/6-.5);
+     x=sign*Math.cos(a);y=sign*Math.sin(a);
+     return [(sign*(w-h)+h*x)*.5,h*y*.5,x,y];
+   }
+   if(profile===2){
+     const r=0.5/Math.max(Math.abs(x),Math.abs(y));
+     return [w*r*x,h*r*y,Math.abs(x)>.7?Math.sign(x):0,Math.abs(y)>.7?Math.sign(y):0];
+   }
+   return [w*.5*x,h*.5*y,x/w,y/h];
+ });
+ const stride=2*(rings+1);
+ job.stride=stride;
+ job.mesh=N<=140000;
+ const v=new Float32Array((N+(job.mesh?(N-1)*stride:0))*6);
+ let ptr=0;
+ for(const a of pts){v.set(a,ptr);v[ptr+4]=1;ptr+=6}
+ let prev, arc, previousSide;
+ const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const sideAt=i=>{const t=sub(pts[i+1],pts[i]);return unit([-t[1],t[0],0])};
+ if(job.mesh)for(let i=0;i<N;i++){
+  const p=pts[i],a=(i&&!jump[i])?pts[i-1]:p,b=i+1<N&&!jump[i+1]?pts[i+1]:p;
+  const t=unit(sub(b,a));
+  let side=unit([-t[1],t[0],0]);
+  const steps=job.turns?.get(i);
+  if(steps>1 && i+steps<N){
+    let a=sideAt(i),b=sideAt(i+steps-1);
+    if(previousSide && dot3(a,previousSide)<0)a=a.map(x=>-x);
+    if(dot3(a,b)<0)b=b.map(x=>-x);
+    arc={a,b,i,steps};
+  }
+  if(arc && i<=arc.i+arc.steps){
+    const k=(i-arc.i)/arc.steps;
+    side=unit(arc.a.map((v,q)=>v*(1-k)+arc.b[q]*k));
+  }
+  if(norm(side)<.1)side=previousSide||[0,1,0];
+  if(arc && previousSide && dot3(side,previousSide)<0)side=side.map(x=>-x);
+  previousSide=side;
+  const up=unit([-t[2]*side[1],t[2]*side[0],t[0]*side[1]-t[1]*side[0]]);
+  const ring=[];
+  for(let j=0;j<=rings;j++){
+   const [dx,dy,nx,ny]=section[j%rings];
+   const q=p.map((val,k)=>val+side[k]*dx+up[k]*dy);
+   const n=unit(side.map((val,k)=>val*nx+up[k]*ny));
+   ring.push(q.concat(n));
+   if(i){v.set(prev[j],ptr);ptr+=6;v.set(ring[j],ptr);ptr+=6}
+  }
+  prev=ring;
+ }
+ job.chunks=[];
+ for(let i=1;i<N;){
+   let j=i+1;while(j<N&&jump[i]===jump[j])j++;
+   job.chunks.push([i,j,jump[i]]);i=j;
+ }
+ gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+}
+function paint(){
+ if(!job)return;
+ const N=job.pts.length,k=+$('slide').value;
+ $('progress').textContent=(100*k/N).toFixed(1)+' %';
+ $('layer').textContent=(job.kind==='SPIRAL'?t('第 '+job.layer[k-1]+' 圈','Turn '+job.layer[k-1]):t('第 '+job.layer[k-1]+' 层','Layer '+job.layer[k-1]));
+ $('commands').textContent=job.cmd.slice(Math.max(0,k-3),k).join('\n');
+ const W=c.clientWidth,H=c.clientHeight,dpr=Math.min(2.5,Math.max(2,devicePixelRatio||1));
+ if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const a=Math.cos(angle),b=Math.sin(angle),d=Math.cos(tilt),e=Math.sin(tilt);
+ const sx=a,sy=b,tx=-b*e,ty=a*e,tz=d;
+ const span=Math.max(...job.span)+job.w;
+ const scale=zoom*.77*Math.min(W,H)/span;
+ // Project the selected arc and ramp with the very same camera as the sweep.
+ const guides=$('guideLine');
+ guides.replaceChildren();
+ if(inspecting){
+   const a=job.arcs[arcIndex];
+   const points=job.pts.slice(a.start,a.end+1).map(p=>{
+     const [x,y,z]=sub(p,focus);
+     return [W/2+scale*(x*sx+y*sy),H/2-scale*(x*tx+y*ty+z*tz)];
+   });
+   const overlay=(tag,attrs)=>{
+     const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+     for(const [name,val] of Object.entries(attrs))element.setAttribute(name,val);
+     guides.append(element);
+   };
+   const trace=(pts,color,width)=>overlay('polyline',{points:pts.join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'});
+   trace(points,'#23302cb0',4.3);
+   trace(points.slice(0,a.steps+1),'#5bffcf',2.4);
+   trace(points.slice(a.steps),'#ffdc8b',2.4);
+   for(const i of [0,a.steps,points.length-1]){
+     overlay('circle',{cx:points[i][0],cy:points[i][1],r:3.3,fill:i>a.steps?'#ffdc8b':'#5bffcf',stroke:'#30483f'});
+   }
+ }
+ if(!gl){
+   const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+   ctx.clearRect(0,0,W,H);
+   function project(q){const [x,y,z]=sub(q,focus);return [W/2+scale*(x*sx+y*sy),H/2-scale*(x*tx+y*ty+z*tz),-x*b*d+y*a*d-z*e];}
+   const seg=[];let p=project(job.pts[0]);
+   for(let i=1;i<k;i++){const q=project(job.pts[i]);seg.push([p,q,job.jump[i]]);p=q}
+   ctx.lineCap='round';
+   for(const [p,q,j] of seg.sort((a,b)=>b[0][2]-a[0][2])){
+     ctx.beginPath();ctx.moveTo(...p.slice(0,2));ctx.lineTo(...q.slice(0,2));
+     ctx.lineWidth=line||j?1:job.h*scale;ctx.strokeStyle=j?'#2081bb':'#86452f';ctx.stroke();
+     if(!line&&!j){ctx.lineWidth=.73*job.h*scale;ctx.strokeStyle='#c67e59';ctx.stroke()}
+   }
+   return;
+ }
+ gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const uni=s=>gl.getUniformLocation(program,s),wire=uni('wire');
+ gl.uniformMatrix3fv(uni('view'),false,[sx,tx,b*d,sy,ty,-a*d,0,tz,e]);
+ gl.uniform3fv(uni('center'),focus);
+ gl.uniform3f(uni('scale'),2*scale/W,2*scale/H,-1/span);
+ for(const [i,j,tr] of job.chunks){
+   const stop=Math.min(k,j);if(i>=stop)break;
+   if(tr||line||!job.mesh){
+     gl.uniform1f(wire,tr?2:1);
+     gl.drawArrays(gl.LINE_STRIP,i-1,stop-i+1);
+   }else{
+     gl.uniform1f(wire,0);
+     gl.drawArrays(gl.TRIANGLE_STRIP,N+(i-1)*job.stride,(stop-i)*job.stride);
+   }
+ }
+ gl.disable(gl.DEPTH_TEST);
+ if(!inspecting){gl.uniform1f(wire,3);gl.drawArrays(gl.POINTS,k-1,1)}
+ gl.enable(gl.DEPTH_TEST);
+}
+function showWarning(){
+ const id=problem||(!gl?'gl':!job?.mesh?'limit':'');
+ $('error').textContent=id?t(...(errors[id]||errors.read)):'';
+}
+function buttons(){
+ $('toggle').textContent=line?t('看线宽','Beads'):t('看中心线','Centerline');
+ $('play').textContent=active?t('Ⅱ 暂停','Ⅱ Pause'):t('▶ 回放','▶ Replay');
+ document.querySelector('.bottom span').textContent=inspecting?t('绿色为圆弧 · 黄色为斜升段','Green arc · Yellow ramp'):t('拖动旋转 · 滚轮缩放','Drag to rotate · Scroll to zoom');
+ $('zoom').textContent=inspecting?t('返回全貌','Fit view'):t('放大折返','Zoom in');
+}
+function labels(){
+ document.documentElement.lang=en?'en':'zh-CN';
+ document.querySelectorAll('[data-en]').forEach(el=>{
+   el.dataset.zh??=el.textContent;
+   el.textContent=t(el.dataset.zh,el.dataset.en);
+ });
+ document.title='CoilPath · '+document.querySelector('h1').textContent;
+ for(const [id,zh,eng] of [['turn','目标层','Target layer'],['prev','上一折返','Previous turn'],['next','下一折返','Next turn'],['slide','运动进度','Motion progress'],['canvas','三维轨迹，用方向键旋转','3D path, arrow keys rotate'],['plot','斜升段体积流量','Flow on the rising segment']]){
+   $(id).setAttribute('aria-label',t(zh,eng));
+ }
+ const j=job;
+ $('file').textContent=j.file||[ '02  /  VASE','03  /  WAVE WALL','04  /  SIDE SLOT','01  /  SLOPED RIM'][j.index];
+ const info=[];
+ if(j.origin?.every(Number.isFinite))info.push(t('首点在原模型中的坐标','First point in source model')+' XYZ ('+j.origin.join(', ')+') mm');
+ if(Number.isFinite(j.area))info.push(t('单位长度挤出量 ','Volume per length ')+j.area+' mm³/mm');
+ $('metadata').textContent=info.join(' · ');
+ $('metadata').hidden=!info.length;
+ const kind={SPIRAL:t('连续螺旋','Spiral'),OPEN:t('开路轮廓','Open contours'),CLOSED:t('闭路轮廓','Closed contours'),MIXED:t('混合轮廓','Mixed contours')};
+ $('kind').textContent=(kind[j.kind]||t('路径','Path'))+'　/　'+[t('椭圆','Ellipse'),t('圆端矩形','Round ends'),t('矩形','Rectangle')][j.profile];
+ $('status').textContent=j.idles?t('分为 '+(j.idles+1)+' 笔',(j.idles+1)+' strokes'):j.kind==='SPIRAL'?t('一笔绕行 '+j.layer.at(-1)+' 圈',j.layer.at(-1)+' continuous revolutions'):t('一笔连续走完','One continuous stroke');
+ $('note').textContent=j.idles?t('蓝色线段表示分笔间的空移。','Blue lines indicate travel between strokes.'):j.index===3?t('下部螺旋上升，沿斜口圆弧折返。选择层号可放大换层位置。','The spiral leads into alternating rim passes. Choose a layer to inspect its turn.'):j.kind==='SPIRAL'?t('拖动模型，观察内外壁的连续层纹。','Rotate to follow the spiral around both sides.'):j.kind==='OPEN'?t('沿开路轮廓逐层行进。','Follow the open passes layer by layer.'):j.kind==='MIXED'?t('回放可查看闭环与开路之间的过渡。','Replay the transition between closed and open paths.'):t('沿各层轮廓行进，在接缝处换层。','Contours connect at the seam.');
+ for(const [id,value,suffix] of [['n',j.n,''],['idle',j.idles,''],['count',j.arcs.length,''],['h',j.h,'mm'],['w',j.w,'mm'],['distance',(j.dist/1000).toFixed(2),'m']]){
+   $(id).textContent=value;
+   if(suffix){const s=document.createElement('small');s.textContent=suffix;$(id).append(s)}
+ }
+ $('steps').textContent=j.pts.length.toLocaleString()+t(' 条',' moves');
+ names.forEach((id,i)=>{$(id).classList.toggle('active',j.index===i);$(id).setAttribute('aria-pressed',j.index===i)});
+ showWarning();buttons();turnInfo();
+}
+function turnInfo(){
+ const a=job.arcs[arcIndex];
+ $('turnBox').hidden=!a;
+ if(!a)return;
+ $('arcNo').textContent=(arcIndex+1)+' / '+job.arcs.length+'　R '+a.r+' mm';
+ $('turn').value=arcIndex;
+ $('prev').disabled=!arcIndex;$('next').disabled=arcIndex===job.arcs.length-1;
+ const row=job.table?.[arcIndex];
+ $('flow').hidden=!row;
+ $('noFlow').hidden=!!row;
+ $('noFlow').textContent=job.table?t('此处没有斜升段。','No rising segment here.'):t('导入匹配的 .flow.csv 查看斜升段流量。','Import the matching .flow.csv to inspect flow.');
+ if(row)chart();
+}
+function chart(){
+ const {parts,L,gain,base}=job.table[arcIndex];
+ const k=+$('gain').value;
+ const cuts=parts.map(r=>k*r.overlap/100);
+ const weighted=100*parts.reduce((sum,p,i)=>sum+cuts[i]*p.ds,0)/L;
+ const fmt=x=>Number(x.toPrecision(4));
+ const span=Math.max(.08,1.1*parts.reduce((a,b)=>Math.max(a,b.overlap/100),0));
+ const path=parts.map((p,i)=>[8+284*p.s/L,26+52*cuts[i]/span]);
+ const xy=path.map(p=>p.join(',')).join(' ');
+ $('readout').textContent=t('斜升段 ','Ramp ')+L.toFixed(2)+' mm　'+t('平均减量 ','Mean cut ')+weighted.toFixed(2)+'%';
+ $('plot').innerHTML='<polygon points="'+path[0][0]+',26 '+xy+' '+path.at(-1)[0]+',26" fill="#dfb09b" opacity=".43"/>'+
+    '<path d="M8 26H292" stroke="#437769" stroke-dasharray="4 3"/><polyline fill="none" stroke="#a44222" stroke-width="2.6" points="'+xy+'"/>'+
+    '<circle r="3" cx="'+path[0][0]+'" cy="'+path[0][1]+'" fill="#a44222"/><g font-size="11">'+
+    '<text x="7" y="16" fill="#a44222">'+t('出弯首段 ','First ')+fmt(base*(1-cuts[0]))+'</text>'+
+    '<text x="292" y="16" text-anchor="end" fill="#205349">'+t('基准 ','Base ')+fmt(base)+' mL/min</text>'+
+    '<text x="7" y="96" fill="#5d665e">'+t('出弯','Exit')+'</text><text x="292" y="96" text-anchor="end" fill="#5d665e">'+t('下一层','Next layer')+'</text></g>';
+ $('gainV').textContent=k.toFixed(2);
+ $('restore').disabled=Math.abs(k-gain)<1e-7;
+ $('hint').textContent=t('按各段中点试算。补偿只改变图表，不修改轨迹。','Estimates use segment midpoints. Gain changes the chart only.');
+}
+function reset(){
+ inspecting=false;focus=job.mid;
+ angle=job.index===3 ? .25 : job.kind==='OPEN' ? .60 : job.kind==='MIXED' ? .72 : -.46;
+ tilt=.31;zoom=1;buttons();paint();
+}
+function inspect(){
+ pause();inspecting=true;
+ const a=job.arcs[arcIndex],p=job.pts[a.start],q=job.pts[a.end],u=job.pts[a.start-1];
+ focus=p.map((x,i)=>(x+q[i])/2);
+ angle=Math.atan2(p[1]-u[1],p[0]-u[0]);
+ const outward=sub(focus,job.mid);
+ if(Math.sin(angle)*outward[0]-Math.cos(angle)*outward[1]<0)angle+=Math.PI;
+ angle+=.21;tilt=.20;
+ zoom=Math.max(1,.77*(Math.max(...job.span)+job.w)/Math.max(job.w*3.6,job.h*5,1.5*norm(sub(p,q))));
+ $('slide').value=job.pts.length;buttons();paint();
+}
+function pause(){active=false;cancelAnimationFrame(raf);buttons()}
+function load(text,which,file,flow){
+ const j=parse(text);
+ if(flow!==undefined)j.table=readFlow(flow,j);
+ pause();j.index=which;j.file=file;job=j;problem='';
+ $('slide').max=j.pts.length;$('slide').value=j.pts.length;
+ arcIndex=Math.floor(j.arcs.length/2);
+ $('turn').replaceChildren();
+ j.arcs.forEach((a,i)=>$('turn').append(new Option((a.layer-1)+' → '+a.layer,i)));
+ $('gain').value=j.table?.[arcIndex]?.gain??0;
+ geometry();line=!!gl&&!j.mesh;$('toggle').disabled=!!line;
+ labels();reset();
+}
+names.forEach((id,i)=>$(id).onclick=()=>load(samples[i],i,'',i===3?sampleFlow:undefined));
+$('input').onchange=async e=>{
+ const files=Array.from(e.target.files);
+ if(!files.length)return;
+ const path=files.filter(f=>!f.name.toLowerCase().endsWith('.csv')),csv=files.filter(f=>!path.includes(f));
+ const before=job;
+ try{
+   verify(csv.length<=1&&path.length<=1,'select');
+   verify(files.every(f=>f.size<=80e6),'size');
+   const [motion,flow]=await Promise.all([path[0]?.text(),csv[0]?.text()]);
+   if(before!==job)return;
+   if(path.length)load(motion,4,path[0].name,flow);
+   else{
+     job.table=readFlow(flow,job);problem='';showWarning();
+     $('gain').value=job.table[arcIndex]?.gain??0;turnInfo();
+   }
+ }catch(err){problem=err.message;showWarning()}
+ e.target.value='';
+};
+$('lang').onclick=()=>{en=!en;labels();paint()};
+$('reset').onclick=reset;
+$('slide').oninput=()=>{pause();if(inspecting)reset();else paint()};
+$('toggle').onclick=()=>{line=!line;buttons();paint()};
+$('turn').onchange=()=>{arcIndex=+$('turn').value;turnInfo();inspect()};
+for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{$('turn').value=arcIndex+delta;$('turn').onchange()};
+$('zoom').onclick=()=>inspecting?reset():inspect();
+$('gain').oninput=chart;
+$('restore').onclick=()=>{$('gain').value=job.table[arcIndex].gain;chart()};
+let startAt,raf;
+function frame(now){
+ if(!active)return;
+ const target=Math.min(1,(now-startAt)/18000);
+ $('slide').value=Math.max(1,Math.round(target*job.pts.length));paint();
+ if(target>=1)pause();else raf=requestAnimationFrame(frame);
+}
+$('play').onclick=()=>{
+ if(active){pause();return}
+ if(inspecting)reset();
+ const ratio=+$('slide').value/job.pts.length;
+ startAt=performance.now()-(ratio===1?0:ratio*18000);
+ active=true;buttons();raf=requestAnimationFrame(frame);
+};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);rot=[e.clientX,e.clientY,angle,tilt]};
+c.onpointermove=e=>{if(rot){angle=rot[2]+(e.clientX-rot[0])*.009;tilt=Math.min(1.54,Math.max(-1.54,rot[3]+(e.clientY-rot[1])*.008));paint()}};
+c.onlostpointercapture=()=>rot=null;
+c.onwheel=e=>{e.preventDefault();zoom=Math.max(.3,Math.min(100,zoom*Math.exp(-e.deltaY*.001)));paint()};
+c.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','+','-'].includes(e.key))return;
+ e.preventDefault();angle+=e.key==='ArrowRight'?.15:e.key==='ArrowLeft'?-.15:0;
+ tilt=Math.min(1.54,Math.max(-1.54,tilt+(e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0)));
+ zoom=Math.max(.3,Math.min(100,zoom*(e.key==='+'?1.2:e.key==='-'?1/1.2:1)));paint();
+};
+window.onresize=paint;
+try{init();load(samples[3],3,'',sampleFlow)}catch(e){problem=e.message;showWarning()}
+</script></html>

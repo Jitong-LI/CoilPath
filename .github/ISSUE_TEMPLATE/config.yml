@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discussions · 使用交流与作品分享
+    url: https://github.com/Jitong-LI/CoilPath/discussions
+    about: Ask questions, share prints or discuss ideas. 欢迎提问、展示打印作品和讨论想法。
+  - name: Private feedback and licensing · 私密反馈与商用授权
+    url: https://github.com/Jitong-LI/CoilPath/blob/main/NOTICE.md
+    about: Email jitong@dotmail.com for private or commercial enquiries. 私密反馈或商用咨询请发邮件。

@@ -1,0 +1,24 @@
+name: Feature request · 功能建议
+description: Propose a specific improvement to CoilPath. 提出具体改进建议。
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public request · 公开建议** — For open-ended ideas, join [Discussions](https://github.com/Jitong-LI/CoilPath/discussions). For private feedback or licensing, email [jitong@dotmail.com](mailto:jitong@dotmail.com).
+        初步想法可在讨论区交流。私密反馈与商用咨询请发邮件，请勿在这里提交客户资料。中英文均可。
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Current workflow · 使用场景
+      description: What are you trying to do, and where do you get stuck? 你想完成什么任务，遇到了什么困难？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement · 建议改进
+      description: Describe the change and how you would know it works. 请描述希望如何改进，以及预期效果。
+    validations:
+      required: true

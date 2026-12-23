@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoilPath · 快速入门 / Getting started</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f8f7f2;color:#253633;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;max-width:1200px;padding:0 4%}a{color:#17574b;text-underline-offset:4px}header,footer{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d6ddd6;padding:18px 0;gap:14px;flex-wrap:wrap}header strong{font-size:24px;letter-spacing:-.8px}small{color:#67746e;font-size:13px;letter-spacing:.4px}header small{margin-right:auto}button,.action{font:inherit;border-radius:8px;padding:7px 18px;color:inherit;border:1px solid #b9c5be;cursor:pointer;background:transparent}.action{display:inline-block;background:#174f43;color:white;text-decoration:none;border:0;padding:12px 20px}button:hover{background:#e6ede5}.action:hover{background:#246b57}h1{margin:5px 0 12px;font-size:clamp(30px,4.2vw,46px);line-height:1.2;letter-spacing:-1px}main{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:5%;margin:35px 0}img{width:100%;border-radius:12px;border:1px solid #d9dbd4;display:block}section{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}article{border-top:2px solid #b4603b;padding-top:15px}h2{font-size:19px;margin:2px 0 7px}p{color:#4d615b;margin:0 0 20px}aside{background:#efece1;padding:16px 20px;border-radius:10px;margin:16px 0}footer{font-size:14px;border:0}html[lang=en] [lang=zh-CN],html[lang=zh-CN] [lang=en]{display:none}@media(max-width:780px){main,section{display:block}img{margin:18px 0}h2{font-size:18px}main{margin:22px 0}body{padding:0 18px}}
+</style>
+<header><strong>CoilPath</strong><small>0.3.0-beta　/　Grasshopper</small><button id="lang"><span lang="zh-CN">English</span><span lang="en">中文</span></button></header>
+<main><div>
+<div lang="zh-CN"><small>单壁挤出路径规划</small><h1>先看一次折返</h1><p>打开离线预览，选择「放大折返」。沿斜口逐处检查连接，再试着把重叠补偿调到 0，观察目标流量的变化。</p><a class="action" href="Preview.html">打开交互预览　→</a></div>
+<div lang="en"><small>Single-wall extrusion paths</small><h1>Inspect a turn</h1><p>Open the offline viewer and choose English. Zoom in on the sloping rim, step through the turns and set gain to zero to compare target flow.</p><a class="action" href="Preview.html">Open preview　→</a></div>
+</div>
+<a href="Preview.html"><img lang="zh-CN" src="docs/Preview.zh-CN.png" alt="斜口圆筒，50 层，19 处圆弧"><img lang="en" src="docs/Preview.en.png" alt="Inspect an arc turn in the offline viewer"></a></main>
+<section lang="zh-CN">
+<article><h2>01　运行示例</h2><p>用 Rhino 8 打开毫米文档，在 Grasshopper 打开 <b>CoilPath.gh</b>。第 09 组应显示 50 层、19 处圆弧、一笔、零空移。<a href="docs/Canvas.zh-CN.png">查看画布</a></p></article>
+<article><h2>02　换成自己的模型</h2><p>在第 01 组右键灰色图标，选 Set one Geometry 并引用曲面。切换到「我的模型」，调整层高和线宽。按世界 Z 切片，纹理振幅设 0 保留原形。</p></article>
+<article><h2>03　检查和导出</h2><p>确认无空层，核对笔数和空移。另存 GH 后点击 07 组的导出按钮。从 CoilPath-output 选运动文件和配套的流量表，导入预览页。无斜升段时只有运动文件。</p></article>
+</section>
+<section lang="en">
+<article><h2>01　Run the example</h2><p>Start a millimetre document in Rhino 8. Open <b>CoilPath.en.gh</b> in Grasshopper. Expect 50 layers, 19 arcs, one stroke and zero travels in group 09. <a href="docs/Canvas.en.png">See the canvas</a></p></article>
+<article><h2>02　Select your model</h2><p>In group 01 right-click the grey icon, use Set one Geometry and select a wall. Choose My model and set layer height and width. Use world Z as up and zero amplitude for the original shape.</p></article>
+<article><h2>03　Check and export</h2><p>Check empty layers, strokes and travels. Save a copy of the definition. Export in group 07. Import motion and the matching ramp table from CoilPath-output in the viewer. Only paths with ramps have a table.</p></article>
+</section>
+<aside><span lang="zh-CN">运动文件没有挤出或设备控制指令，请勿直接上机。详见 README.zh-CN.md 和 docs/Integration.zh-CN.md。</span><span lang="en">Motion only. Do not run the file on a printer. See README.md and docs/Integration.en.md.</span></aside>
+<footer><a href="https://github.com/Jitong-LI/CoilPath">CoilPath · Jitong-LI</a><a href="https://github.com/Jitong-LI/CoilPath/issues/new/choose"><span lang="zh-CN">提交反馈</span><span lang="en">Report an issue</span></a><a href="https://github.com/Jitong-LI/CoilPath/discussions"><span lang="zh-CN">讨论与作品</span><span lang="en">Discussions</span></a><a href="LICENSE"><span lang="zh-CN">非商业使用许可</span><span lang="en">Noncommercial license</span></a><a href="mailto:jitong@dotmail.com?subject=CoilPath%20Commercial%20License"><span lang="zh-CN">商用授权</span><span lang="en">Commercial permission</span> · jitong@dotmail.com</a></footer>
+<script>document.getElementById('lang').onclick=()=>{const h=document.documentElement;h.lang=h.lang==='en'?'zh-CN':'en'};</script>
+</html>
