@@ -13,7 +13,7 @@ body:
     attributes:
       label: Version and environment · 版本与环境
       description: Include the CoilPath version, OS and Rhino or browser version. 请写明工具、系统和 Rhino 或浏览器版本。
-      placeholder: CoilPath 0.3.0-beta / macOS / Rhino 8.38
+      placeholder: CoilPath 0.3.1 / macOS / Rhino 8.38
     validations:
       required: true
   - type: textarea

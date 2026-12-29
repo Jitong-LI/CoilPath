@@ -1,4 +1,4 @@
-// CoilPath 0.3 · Jitong-LI · https://github.com/Jitong-LI/CoilPath
+// CoilPath 0.3.1 · Jitong-LI · https://github.com/Jitong-LI/CoilPath
 // Noncommercial use under LICENSE. Retain attribution and mark modifications.
 // Grasshopper C# script body. tools/build.py creates the typed sockets.
 bool request = Export && armed;
@@ -135,9 +135,9 @@ try
     local.Transform(Transform.Scale(Point3d.Origin,1.0/scale));
     slices.Add(local,new Grasshopper.Kernel.Data.GH_Path(s.layer));
   }
-  code.Add("; CoilPath 0.3 | XYZ MOTION ONLY | no extrusion or homing");
+  code.Add("; CoilPath 0.3.1 | XYZ MOTION ONLY | no extrusion or homing");
   code.Add("; Set the work origin to the physical first point before use.");
-  code.Add("; H="+Fmt(H)+" W="+Fmt(W)+" slices="+count+" | mm");
+  code.Add("; H="+Precise(H)+" W="+Precise(W)+" slices="+count+" | mm");
   code.Add("; FLOW EFFECTIVE_MM2="+Precise(area)+" MEASURED_MM2="+Precise(AreaMM2)+
     " GAIN="+Precise(Gain)+" MAX_ML_MIN="+Precise(QMax)+" FEED_MM_MIN="+Fmt(feedLimit));
   code.Add("; ORIGIN_MM X="+Precise(origin.X)+" Y="+Precise(origin.Y)+" Z="+Precise(origin.Z));
@@ -151,6 +151,8 @@ try
   int strokesCount = 1, joins = 0, vertexCount = 0;
   double laid = 0, idle = 0, largest = 0;
   var sample = new List<string>();
+  List<Point3d> incomingSpiral=null;
+  string seamNotice="";
   int firstBreak=0, rimLinks=0;
   for (int i=0; i<parts.Count; i++)
   {
@@ -259,6 +261,18 @@ try
       if (chain.Count==0 || p.DistanceTo(chain[chain.Count-1])>0.00001) chain.Add(p);
     }
     Require(clean.Count>=2,"路径小于导出精度。");
+    // Compare the rounded, deduplicated moves that actually go to the file.
+    // Do not silently trim the continuous path or change any flow targets.
+    if(levelTurn && i==prefix-2) incomingSpiral=clean;
+    if(levelTurn && i==prefix-1)
+    {
+      double loop;
+      double low=LowPitchLength(incomingSpiral,clean,H,W,out loop);
+      string metric="SEAM_CHECK LAYER="+(part.layer+1)+" LOW_MM="+Precise(low)+" LOOP_MM="+Precise(loop);
+      rows[rows.Count-1]+="  "+metric;
+      code.Add("; "+metric);
+      if(low>0)seamNotice="\n请复核平接层 "+(part.layer+1)+" · 低间距 "+Fmt(low)+" mm";
+    }
     vertexCount+=clean.Count;
     Require(vertexCount<=1600000,"采样点超过 160 万个。请分段计算。");
     Curve outputCurve = PolylineOf(clean,scale);
@@ -269,7 +283,16 @@ try
       if (Bead)
       {
         Require(vertexCount<=350000 || inspect>0,"请选定检查层，或关闭线宽预览以降低网格内存。");
-        Mesh ribbon=StrokeMesh(clean,H,W,scale,part.arcSteps,Profile);
+        // Share the frame on each side of the layer boundary at a fitted turn.
+        Point3d before=Point3d.Unset, after=Point3d.Unset;
+        if(part.arcSteps>0 && i>0)
+        {
+          var priorPoints=parts[i-1].pts;
+          before=Rounded(priorPoints[priorPoints.Count-2],origin);
+        }
+        if(i+1<parts.Count && parts[i+1].arcSteps>0)after=parts[i+1].turn[0];
+        int rimEnd=part.arcSteps>0?part.turn.Count+1:-1;
+        Mesh ribbon=StrokeMesh(clean,H,W,scale,part.arcSteps,Profile,rimEnd,before,after);
         meshes.Add(ribbon,branch);
         visible.Add(ribbon);
       }
@@ -282,6 +305,7 @@ try
   bool canWrite = (strokesCount==1 || AllowGaps) && skipped==0;
   // Disabled jobs expose statistics and toolpaths, but no executable lines.
   if (!canWrite) code.Clear();
+  else StampJob(code,flowRows);
   double leftover=Math.Max(0,height-count*H);
   string mode=spiral?("螺旋 "+(prefix-1)+" 圈"+(prefix<count?" + 1 圈平接 + 开路往返":"")):(Auto?(opens>0 && rings>0?"开闭混合 · 分层连接":"逐层就近连接"):"固定方向对照");
   string sourceName=new string[]{"我的模型","波浪墙","闭合花器","多轮廓","斜口圆筒"}[Mode];
@@ -292,7 +316,7 @@ try
     "\n路径 "+Fmt(laid)+" mm    顶部余高 "+Fmt(leftover)+" mm"+
     "\n截线间 XY 对照 "+Fmt(baseXY)+" → "+Fmt(chosenXY)+" mm"+
     "\n首点 (0, 0, 0)    层高 "+Fmt(H)+"    线宽 "+Fmt(W)+" mm"+
-    "\n"+(skipped!=0?"存在空层，需检查模型后再导出。":strokesCount>1?"第 "+firstBreak+" 层首次断开，最大间距 "+Fmt(largest)+" mm。":"一笔连续。请复核悬空和干涉。");
+    "\n"+(skipped!=0?"存在空层，需检查模型后再导出。":strokesCount>1?"第 "+firstBreak+" 层首次断开，最大间距 "+Fmt(largest)+" mm。":"一笔连续。请复核悬空和干涉。")+seamNotice;
   Details=(inspect==0?"路径摘录":("检查层 "+inspect))+"   /   XYZ · mm\n"+
     String.Join("\n",sample.ToArray())+(spiral && !levelTurn && inspect==prefix?"\n末层显示到达此截面的最后一圈。":"");
   Display=visible;
@@ -317,17 +341,7 @@ try
     Require(!String.IsNullOrEmpty(file),"请先保存 GH 文件再导出。");
     string dir=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(file),"CoilPath-output");
     System.IO.Directory.CreateDirectory(dir);
-    string dest=System.IO.Path.Combine(dir,"CoilPath-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".gcode");
-    using (var stream=new System.IO.FileStream(dest,System.IO.FileMode.CreateNew,System.IO.FileAccess.Write))
-    using (var writer=new System.IO.StreamWriter(stream,new UTF8Encoding(false)))
-      foreach (string line in code) writer.WriteLine(line);
-    if(flowRows.Count>1)
-    {
-      string csv=System.IO.Path.ChangeExtension(dest,"flow.csv");
-      using(var stream=new System.IO.FileStream(csv,System.IO.FileMode.CreateNew,System.IO.FileAccess.Write))
-      using(var writer=new System.IO.StreamWriter(stream,new UTF8Encoding(false)))
-        foreach(string line in flowRows)writer.WriteLine(line);
-    }
+    string dest=SavePair(dir,code,flowRows);
     lastSave="最近导出 · XYZ"+(flowRows.Count>1?" + 挤出量 CSV":"")+"\n"+dest;
   }
   else if (!released || lastSave==null || !lastSave.StartsWith("最近导出")) lastSave="可导出 · XYZ"+(flowRows.Count>1?" + 挤出量 CSV":"")+"\nGH 同级的 CoilPath-output 文件夹";
@@ -348,10 +362,86 @@ catch (Exception ex)
   Display = new List<GeometryBase>();
   lastSave = null;
   Report="请检查输入\n"+ex.Message;
-  File="此次没有写入文件。";
+  File="未完成导出。"+ex.Message;
   Component.AddRuntimeMessage(Grasshopper.Kernel.GH_RuntimeMessageLevel.Error,ex.Message);
 }
 // --- helpers ---
+
+// An identical job has the same decimal identifier in both languages and
+// on repeated solves. The identifier pairs files, it is not a signature.
+private static void StampJob(List<string> motion,List<string> rows)
+{
+  int commands=0;
+  var key=new StringBuilder();
+  using(var hash=System.Security.Cryptography.SHA256.Create())
+  {
+    foreach(string line in motion.Concat(rows))
+    {
+      if(line.StartsWith("G1 ",StringComparison.Ordinal)) commands++;
+      byte[] b=Encoding.UTF8.GetBytes(line+"\n");
+      hash.TransformBlock(b,0,b.Length,null,0);
+    }
+    hash.TransformFinalBlock(new byte[0],0,0);
+    byte[] raw=hash.Hash;
+    for(int i=0;i<16;i+=4)
+    {
+      uint n=((uint)raw[i]<<24)|((uint)raw[i+1]<<16)|((uint)raw[i+2]<<8)|raw[i+3];
+      key.Append((n%100000000).ToString("D8",CultureInfo.InvariantCulture));
+    }
+  }
+  string id=key.ToString();
+  motion.Insert(motion.IndexOf("G21"),"; JOB "+id+" POINTS="+commands+" RAMPS="+(rows.Count-1));
+  rows[0]+=",job_id";
+  for(int i=1;i<rows.Count;i++)rows[i]+=","+id;
+}
+private static void StageLines(string path,List<string> lines)
+{
+  using(var file=new System.IO.FileStream(path,System.IO.FileMode.CreateNew,System.IO.FileAccess.Write))
+  using(var output=new System.IO.StreamWriter(file,new UTF8Encoding(false)))
+  {
+    foreach(string line in lines)output.WriteLine(line);
+    output.Flush();
+    file.Flush(true);
+  }
+  Require(System.IO.File.ReadLines(path,Encoding.UTF8).SequenceEqual(lines),"导出文件复读校验失败。");
+}
+// Both temporary files live on the target volume. Commit motion last, so
+// a consumer opening a published G-code always finds its required sidecar.
+private static string SavePair(string dir,List<string> motion,List<string> rows)
+{
+  string unique=Guid.NewGuid().ToString("N");
+  string stem="CoilPath-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff",CultureInfo.InvariantCulture)+"-"+unique.Substring(0,8);
+  string dest=System.IO.Path.Combine(dir,stem+".gcode");
+  string csv=System.IO.Path.ChangeExtension(dest,"flow.csv");
+  string stage=System.IO.Path.Combine(dir,"."+unique+".tmp");
+  bool movedCsv=false, committed=false;
+  try
+  {
+    StageLines(stage,motion);
+    if(rows.Count>1)
+    {
+      StageLines(stage+".csv",rows);
+      System.IO.File.Move(stage+".csv",csv);
+      movedCsv=true;
+    }
+    System.IO.File.Move(stage,dest);
+    committed=true;
+    return dest;
+  }
+  finally
+  {
+    var cleanup=new List<string>{stage,stage+".csv"};
+    if(movedCsv && !committed)cleanup.Add(csv);
+    var remaining=new List<string>();
+    foreach(string path in cleanup)
+    {
+      try{if(System.IO.File.Exists(path))System.IO.File.Delete(path);}
+      catch(Exception){remaining.Add(path);}
+    }
+    if(remaining.Count>0)throw new System.IO.IOException("未能清理临时或不完整文件，请检查 "+String.Join(", ",remaining));
+  }
+}
+
 private bool armed;
 private string lastSave;
 private static bool Finite(double x) {return !Double.IsNaN(x) && !Double.IsInfinity(x);}
@@ -380,6 +470,63 @@ private static double XY(Point3d a,Point3d b)
 {
   double x=a.X-b.X, y=a.Y-b.Y;
   return Math.Sqrt(x*x+y*y);
+}
+// Align the two laps by fractional XY arc length from the seam, not by
+// vertex index. The spiral and the level contour can be sampled differently.
+private static double[] PlanLengths(List<Point3d> points)
+{
+  var s=new double[points.Count];
+  for(int i=1;i<points.Count;i++)s[i]=s[i-1]+XY(points[i-1],points[i]);
+  return s;
+}
+private static Point3d LapPoint(List<Point3d> pts,double[] s,int i,double u)
+{
+  double t=(u*s[s.Length-1]-s[i-1])/(s[i]-s[i-1]);
+  return pts[i-1]+(pts[i]-pts[i-1])*Math.Max(0,Math.Min(1,t));
+}
+// On each common arc-length interval the relative displacement is affine.
+// Intersect the low-pitch band and the width cylinder, then measure on the
+// level loop. This flags possible crowding, not physical overlap or volume.
+private static double LowPitchLength(List<Point3d> spiral,List<Point3d> level,double h,double w,out double loop)
+{
+  double[] a=PlanLengths(spiral), b=PlanLengths(level);
+  double lower=a[a.Length-1];
+  loop=b[b.Length-1];
+  Require(lower>0 && loop>0,"路径小于导出精度。");
+  double low=0,u=0;
+  int i=1,j=1;
+  while(i<a.Length && j<b.Length)
+  {
+    double ua=a[i]/lower,ub=b[j]/loop,end=Math.Min(ua,ub);
+    if(end>u)
+    {
+      Vector3d d=LapPoint(level,b,j,u)-LapPoint(spiral,a,i,u);
+      Vector3d v=(LapPoint(level,b,j,end)-LapPoint(spiral,a,i,end))-d;
+      double left=0,right=1;
+      if(Math.Abs(v.Z)>1e-14)
+      {
+        double t=-d.Z/v.Z,half=h/(2*Math.Abs(v.Z));
+        left=Math.Max(left,t-half);
+        right=Math.Min(right,t+half);
+      }
+      else if(Math.Abs(d.Z)>=h/2)right=0;
+      double axis=v.X*v.X+v.Y*v.Y;
+      if(axis>1e-20)
+      {
+        double t=-(d.X*v.X+d.Y*v.Y)/axis;
+        double x=d.X+t*v.X,y=d.Y+t*v.Y;
+        double half=Math.Sqrt(Math.Max(0,(w*w-x*x-y*y)/axis));
+        left=Math.Max(left,t-half);
+        right=Math.Min(right,t+half);
+      }
+      else if(d.X*d.X+d.Y*d.Y>=w*w)right=0;
+      low+=Math.Max(0,right-left)*(end-u)*loop;
+    }
+    if(ua<=ub)i++;
+    if(ub<=ua)j++;
+    u=end;
+  }
+  return low;
 }
 private static Brep Inclined()
 {
@@ -646,10 +793,11 @@ private static List<Part> Routes(List<Section> p,bool spiral,double step,double 
 }
 // Bead sweep. Interpolate a horizontal side vector across vertical
 // turns so the cross-section remains defined on the short layer connectors.
-private static Mesh StrokeMesh(List<Point3d> pts,double h,double w,double scale,int arcSteps,int profile)
+private static Mesh StrokeMesh(List<Point3d> pts,double h,double w,double scale,int arcSteps,
+  int profile,int rimEnd,Point3d before,Point3d after)
 {
   var m=new Mesh();
-  int k=arcSteps>0?32:12;
+  int k=arcSteps>0 || after.IsValid?32:12;
   if(profile==2)k=16;
   if(profile==1 && w>h)k+=2;
   var offset=new Point2d[k];
@@ -684,8 +832,34 @@ private static Mesh StrokeMesh(List<Point3d> pts,double h,double w,double scale,
   for(int i=0;i<n;i++)
   {
     Point3d a=pts[i>0?i-1:(loop?n-1:0)], b=pts[i+1<n?i+1:(loop?0:n-1)];
+    if(i==0 && before.IsValid)a=before;
+    bool entry=i==n-1 && after.IsValid;
+    if(entry)b=after;
     Vector3d axis=b-a;
     if(!axis.Unitize())axis=Vector3d.XAxis;
+    // On the angle bisector plane, offset d consumes d*(out-in)/2 of
+    // each adjacent chord. Even with unequal sampling, retaining 20% of
+    // each chord prevents longitudinal reversal of the mesh inside an arc.
+    // This is a display envelope only. Toolpath and flow stay unchanged.
+    Vector3d bend=Vector3d.Zero;
+    double limit=0;
+    // Include both ends of the short trimmed incoming chord and both
+    // ends of the first horizontal step after leaving the sloping rim.
+    bool bendFrame=(rimEnd>=0 && i<=rimEnd+1) || (after.IsValid && i>=n-2);
+    if(bendFrame)
+    {
+      Vector3d incoming=pts[i]-a, outgoing=b-pts[i];
+      limit=0.8*Math.Min(incoming.Length,outgoing.Length);
+      if(incoming.Unitize() && outgoing.Unitize())
+      {
+        Vector3d bisector=incoming+outgoing;
+        if(bisector.Length>1e-8 && bisector.Unitize())
+        {
+          axis=bisector;
+          bend=outgoing-incoming;
+        }
+      }
+    }
     Vector3d candidate=Vector3d.CrossProduct(Vector3d.ZAxis,axis);
     // Blend horizontal width axes through the nearly vertical apex.
     // The horizontal normal alone flips by 180 degrees at this point.
@@ -698,12 +872,29 @@ private static Mesh StrokeMesh(List<Point3d> pts,double h,double w,double scale,
       }
       else if(i>0 && candidate*side<0)candidate=-candidate;
     }
+    if(entry)
+    {
+      candidate=Vector3d.CrossProduct(Vector3d.ZAxis,after-pts[i]);
+      if(candidate*side<0)candidate=-candidate;
+    }
+    if(bendFrame)candidate-=axis*(axis*candidate);
     if(candidate.Unitize())side=candidate;
     Vector3d up=Vector3d.CrossProduct(axis,side);
     up.Unitize();
+    double shrink=0;
+    if(limit>0)
+    {
+      // Analytic support of the full section along the bend normal.
+      double x=Math.Abs(side*bend), y=Math.Abs(up*bend);
+      double reach=0.5*(profile==1 && w>h?(w-h)*x+h*Math.Sqrt(x*x+y*y):
+        profile==2?w*x+h*y:Math.Sqrt(w*w*x*x+h*h*y*y));
+      if(reach>limit)shrink=(1-limit/reach)/(bend*bend);
+    }
     for(int j=0;j<k;j++)
     {
-      Point3d p=pts[i]+side*offset[j].X+up*offset[j].Y;
+      Vector3d delta=side*offset[j].X+up*offset[j].Y;
+      if(shrink>0)delta-=bend*(shrink*Math.Max(0,delta*bend));
+      Point3d p=pts[i]+delta;
       m.Vertices.Add(DocPoint(p,scale));
     }
   }

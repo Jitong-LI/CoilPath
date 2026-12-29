@@ -12,7 +12,7 @@ body:
     id: environment
     attributes:
       label: Versions and OS · 版本与系统
-      placeholder: CoilPath 0.3.0-beta / Rhino 8.38 / macOS
+      placeholder: CoilPath 0.3.1 / Rhino 8.38 / macOS
     validations:
       required: true
   - type: input

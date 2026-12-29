@@ -1,9 +1,10 @@
-; CoilPath 0.3 | XYZ MOTION ONLY | no extrusion or homing
+; CoilPath 0.3.1 | XYZ MOTION ONLY | no extrusion or homing
 ; Set the work origin to the physical first point before use.
 ; H=2 W=4 slices=30 | mm
 ; FLOW EFFECTIVE_MM2=6.28318531 MEASURED_MM2=0 GAIN=0 MAX_ML_MIN=0 FEED_MM_MIN=900
 ; ORIGIN_MM X=-0 Y=0 Z=1
 ; Generated with CoilPath by Jitong-LI | https://github.com/Jitong-LI/CoilPath
+; JOB 85769822307536926930104928218998 POINTS=1740 RAMPS=0
 G21
 G90
 ; START

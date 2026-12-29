@@ -41,3 +41,15 @@ python3 tests/viewer_test.py
 ```
 
 [核心代码 / Core](../src/CoilPath.cs) · [画布构建 / Canvas](../tools/build.py) · [预览模板 / Viewer](../src/viewer.html)
+
+## 0.3.1 附加检查 / Additional checks
+
+在解压目录运行以下命令。Node 18+ 用于验证导入与 WebGL 顶点。可在命令后追加单壁斜口运动文件路径，配套 CSV 应同名。Run from the extracted folder with Python 3.9+ and Node 18+. Paths to additional sloped-rim exports may follow each command.
+
+```sh
+python3 tests/transition.py
+node tests/import_test.cjs
+node tests/bends.cjs
+```
+
+检查覆盖截断、错配和数值损坏、过渡圈间距、弯内及进出弯处的网格方向。These checks cover incomplete inputs, mismatches, corrupted numeric fields, transition spacing and mesh orientation at and around rounded reversals.

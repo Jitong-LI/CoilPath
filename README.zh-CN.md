@@ -1,16 +1,18 @@
 # CoilPath
 
-[图解入门](Start.html)　·　[English](README.md)　·　0.3.0-beta　·　Rhino 8 / Grasshopper　·　[非商业使用许可](LICENSE)
+[图解入门](Start.html)　·　[English](README.md)　·　0.3.1　·　Rhino 8 / Grasshopper　·　[非商业使用许可](LICENSE)
 
 将单壁曲面切成一条或多条喷嘴路径。CoilPath 自动区分开闭截线，闭路可螺旋上升，开路可沿斜口折返。先检查转弯和空移，再导出局部 XYZ 与挤出量估算。
 
-**[下载 v0.3.0-beta](https://github.com/Jitong-LI/CoilPath/releases/download/v0.3.0-beta/CoilPath-v0.3.0-beta.zip)**　解压后先打开 Start.html。已验证 macOS Rhino 8.38，欢迎 Windows 用户反馈。
+**[下载 v0.3.1](https://github.com/Jitong-LI/CoilPath/releases/download/v0.3.1/CoilPath-v0.3.1.zip)**　解压后先打开 Start.html。已验证 macOS Rhino 8.38，欢迎 Windows 用户反馈。
 
 **只看案例**　解压后双击 [Preview.html](Preview.html)，浏览器离线打开。点「放大折返」，再用左右箭头逐处查看。无需 Rhino、联网或安装组件。
 
 **切自己的模型**　用 Rhino 8 的 Grasshopper 打开 [CoilPath.gh](CoilPath.gh)。使用内置 C# 和原生电池，无需 Clipper2GH。首次编译请稍候。英文版为 [CoilPath.en.gh](CoilPath.en.gh)。
 
 **导出边界**　文件只有运动指令和数据表，没有控制挤出或配置设备。请勿直接发送到打印机。[设备适配与文件交接](docs/Integration.zh-CN.md)
+
+**0.3.1 更新**　预览器会拒绝截断和错配的文件，显示平接圈低间距提示。圆弧内侧的显示已按曲率修正，运动路径保持不变。[算法与限制](docs/Geometry.zh-CN.md)
 
 ![默认斜口圆筒的三维预览与局部流量估算](docs/Preview.zh-CN.png)
 

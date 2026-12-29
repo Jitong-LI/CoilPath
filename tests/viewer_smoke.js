@@ -5,6 +5,7 @@
  try{
    check(job.arcs.length>0&&job.arcs.length===job.table.length,'turn count');
    check(job.table.every(t=>!t||t.parts.length>0),'segment count');
+   check(!$('seamWarning').hidden&&$('seamWarning').textContent.includes('30'),'transition check visible');
    check(document.body.scrollWidth<=innerWidth+1,'responsive width');
    const old=job, count=job.arcs.length;
    $('zoom').click();check(inspecting&&zoom>1,'inspect');
@@ -23,6 +24,7 @@
    for(const k of ['vase','wall','slot']){
      $(k).click();
      check(job.index===names.indexOf(k)&&$('turnBox').hidden&&job.pts.length>50,k);
+     if(k==='wall')check($('seamWarning').hidden,'clear unrelated transition notice');
    }
    check(parse(samples[0].replace('; CoilPath ', '; SiltPath ')).pts.length>50,'legacy');
    for(const profile of [1,2]){
@@ -35,11 +37,23 @@
    await upload(csv);check(problem==='flow','reject unrelated');
    await upload(fixture('invalid','test.gcode'));check(problem==='format','reject input');
    await upload(motion);check(job.arcs.length===count&&!job.table,'motion import');
+   check($('error').textContent.includes('.flow.csv'),'motion alone shows a pairing reminder');
    await upload(csv);check(job.table?.length===count,'CSV import');
+   check(!$('error').textContent.includes('.flow.csv'),'paired reminder cleared');
    await upload(motion,csv);check(job.table?.length===count&&!problem,'pair import');
    const stable=job;
    await upload(motion,fixture(sampleFlow.replace(/\n(\d+),1,[^,]+,/,'\n$1,1,99999,'),'bad.csv'));
    check(problem==='flow'&&job===stable,'reject mismatch and keep previous');
+   const previousTable=stable.table;
+   await upload(fixture(samples[0].split('; LAYER 2 ')[0],'cut.gcode'));
+   check(problem==='point'&&job===stable&&job.table===previousTable,'reject incomplete job');
+   const badVolume=sampleFlow.split('\n'),row=badVolume[1].split(',');
+   row[badVolume[0].split(',').indexOf('target_mm3')]='1000000';
+   badVolume[1]=row.join(',');
+   await upload(fixture(badVolume.join('\n'),'wrong-volume.flow.csv'));
+   check(problem==='flow'&&job===stable&&job.table===previousTable,'reject changed volume');
+   await upload(fixture(samples[0].replace(/^; CoilPath \S+ /,'; SiltPath 0.1 ').replace(/^; JOB .*\n/m,''),'legacy.gcode'));
+   check(!job.jobId&&$('error').textContent.includes('Legacy export'),'legacy ID notice');
    await upload(motion,motion);check(problem==='select','reject multiple');
    $('inclined').click();$('zoom').click();
    check(document.body.scrollWidth<=innerWidth+1,'mobile EN');

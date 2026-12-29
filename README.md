@@ -1,16 +1,18 @@
 # CoilPath
 
-[Quick start](Start.html) · [中文](README.zh-CN.md) · 0.3.0-beta · Rhino 8 / Grasshopper · [Noncommercial license](LICENSE)
+[Quick start](Start.html) · [中文](README.zh-CN.md) · 0.3.1 · Rhino 8 / Grasshopper · [Noncommercial license](LICENSE)
 
 Plan single-wall extrusion paths from surfaces. CoilPath detects open and closed slices, connects spiral loops and rounds reversals along sloping rims. Check the path before exporting local XYZ motion and estimated extrusion volumes.
 
-**[Download v0.3.0-beta](https://github.com/Jitong-LI/CoilPath/releases/download/v0.3.0-beta/CoilPath-v0.3.0-beta.zip)** · Unzip and open Start.html. Tested on macOS with Rhino 8.38. Windows feedback is welcome.
+**[Download v0.3.1](https://github.com/Jitong-LI/CoilPath/releases/download/v0.3.1/CoilPath-v0.3.1.zip)** · Unzip and open Start.html. Tested on macOS with Rhino 8.38. Windows feedback is welcome.
 
 **Explore without Rhino.** Extract the package, open [Preview.html](Preview.html) in a browser and select English. Zoom into a turn and step through the rim. The viewer works offline.
 
 **Slice a model.** Open [CoilPath.en.gh](CoilPath.en.gh) in Grasshopper for Rhino 8. It includes a C# script and native components. No Clipper2GH or separate installer is required. Give the script time to compile on first use. [Chinese definition](CoilPath.gh)
 
 **Motion data only.** Exports do not control extrusion or configure a machine. Do not send them directly to a printer. See the [integration guide](docs/Integration.en.md).
+
+**0.3.1** checks incomplete and mismatched files, flags tight spacing on the transition pass and corrects the inner turn mesh without changing the motion path. [Method and limits](docs/Geometry.en.md)
 
 ![Inspecting a turn and the associated flow estimate](docs/Preview.en.png)
 

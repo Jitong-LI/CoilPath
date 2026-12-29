@@ -81,6 +81,7 @@ details p{font-size:13px;margin:8px 0}
 footer{margin-top:5px}
 .bottom>span:first-child{background:#fcfbf6e3;padding:3px 8px;border-radius:5px}
 #metadata{font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+#seamWarning{margin-top:6px;color:#903b20;font-size:13px}
 #turnBox button:disabled{opacity:.5}
 #turnBox #zoom{white-space:nowrap}
 #turn{flex:1}
@@ -104,7 +105,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 #guideLine{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 footer a{color:var(--green);text-underline-offset:3px}#turnBox p{margin-top:4px}</style>
 <main>
-<nav><svg width="34" height="36" viewBox="0 0 36 38" fill="none" stroke="#ae4d2e" stroke-width="3" stroke-linecap="round"><path d="M11 4H26C32 4 33 11 27 11H9C3 11 2 18 8 18H29C36 18 35 25 29 25H6C1 25 2 33 8 33H26"/></svg><span class="brand">CoilPath</span><span class="ver">/　0.3　GRASSHOPPER</span><span class="spacer"></span>
+<nav><svg width="34" height="36" viewBox="0 0 36 38" fill="none" stroke="#ae4d2e" stroke-width="3" stroke-linecap="round"><path d="M11 4H26C32 4 33 11 27 11H9C3 11 2 18 8 18H29C36 18 35 25 29 25H6C1 25 2 33 8 33H26"/></svg><span class="brand">CoilPath</span><span class="ver">/　0.3.1　GRASSHOPPER</span><span class="spacer"></span>
 <button id="lang" data-en="中文">English</button>
 <label class="open"><span data-en="Import files">导入文件</span><input type="file" id="input" multiple accept=".gcode,.txt,.nc,.csv" aria-describedby="guide"></label></nav>
 <header><h1 data-en="Toolpath preview">喷嘴轨迹预览</h1><span class="spacer"></span>
@@ -121,7 +122,7 @@ footer a{color:var(--green);text-underline-offset:3px}#turnBox p{margin-top:4px}
 <p data-en="Playback follows command order, not elapsed print time. Blue denotes travel. The first path point is the local origin. The preview uses nominal geometry without material deformation, collision or sag simulation.">回放按指令进度显示，不代表实际用时。蓝色为空移，首个路径点为局部零点。模型按名义截面显示，未模拟材料形变、碰撞和下垂。</p></details>
 </div>
 <aside>
-<div><div class="kicker" id="kind"></div><h2 id="status"></h2><p id="note"></p></div>
+<div><div class="kicker" id="kind"></div><h2 id="status"></h2><p id="note"></p><p id="seamWarning" hidden></p></div>
 <dl><div><dt data-en="Slices">截线层数</dt><dd id="n"></dd></div><div><dt data-en="Travels">空移次数</dt><dd id="idle"></dd></div><div><dt data-en="Arc turns">圆弧折返</dt><dd id="count"></dd></div><div><dt data-en="Layer height">层高</dt><dd id="h"></dd></div><div><dt data-en="Width">线宽</dt><dd id="w"></dd></div><div><dt data-en="Path length">行程总长</dt><dd id="distance"></dd></div></dl>
 <div id="turnBox" hidden>
 <div class="row"><h3 data-en="Inspect a turn">折返检查</h3><span class="spacer"></span><span id="arcNo"></span></div>
@@ -201,77 +202,189 @@ const errors={
  limit:['超过 14 万个路径点，仅显示中心线。','More than 140,000 points. Showing the centerline only.']
 };
 function verify(ok,id='point'){if(!ok)throw Error(id)}
+// Original exports describe nominal slices, not the number of contour runs.
+// A pure N-slice helix has N-1 runs. Multi-stroke jobs can repeat a layer.
 function parse(text){
- const rows=text.trim().split(/\r?\n/),head=text.slice(0,800).match(/; H=([\d.]+) W=([\d.]+) slices=(\d+)/);
- verify(/^; (?:CoilPath|SiltPath) /.test(rows[0])&&head,'format');
- const h=+head[1],w=+head[2],n=+head[3];
- const profile=Number(text.slice(0,800).match(/^; PROFILE ([12])\r?$/m)?.[1]||0);
- verify(h>0&&w>0&&n>0&&Number.isFinite(h+w+n)&&(profile!==1||w>=h));
+ const rows=text.trim().split(/\r?\n/);
+ const title=rows[0].match(/^; (?:CoilPath|SiltPath) (\d+\.\d+(?:\.\d+)?) \| XYZ MOTION ONLY\b/);
+ verify(title,'format');
+ const legacy=/^0\.[123]$/.test(title[1]);
+ const end=rows.at(-1).match(/^; END\s*\|\s*strokes=(\d+)$/);
+ verify(end);
+ let h,w,n,origin,metaGain,area,measured,feed,profile=0,jobId,expectedPoints,expectedRamps;
+ let index=1,hasProfile=false;
+ const number=s=>{verify(/^-?\d+(?:\.\d+)?$/.test(s)&&Number.isFinite(+s));return +s};
+ for(;index<rows.length-1&&rows[index]!== 'G21';index++){
+   const row=rows[index];
+   if(!row||/^; (?:Set the work origin |Generated with )/.test(row))continue;
+   let m;
+   if((m=row.match(/^; H=(\S+) W=(\S+) slices=(\d+) \| mm$/))){
+     verify(h===undefined);[h,w,n]=m.slice(1).map(number);
+   }else if((m=row.match(/^; PROFILE ([12])$/))){
+     verify(!hasProfile);profile=+m[1];hasProfile=true;
+   }else if((m=row.match(/^; ORIGIN_MM X=(\S+) Y=(\S+) Z=(\S+)$/))){
+     verify(!origin);origin=m.slice(1).map(number);
+   }else if((m=row.match(/^; FLOW EFFECTIVE_MM2=(\S+) MEASURED_MM2=(\S+) GAIN=(\S+) MAX_ML_MIN=(\S+) FEED_MM_MIN=(\S+)$/))){
+     verify(area===undefined);
+     let cap;
+     [area,measured,metaGain,cap,feed]=m.slice(1).map(number);
+     verify(area>0&&measured>=0&&metaGain>=0&&metaGain<=1&&cap>=0&&feed>0);
+   }else if((m=row.match(/^; JOB (\d{32}) POINTS=(\d+) RAMPS=(\d+)$/))){
+     verify(!jobId);jobId=m[1];expectedPoints=number(m[2]);expectedRamps=number(m[3]);
+   }else verify(false);
+ }
+ verify(legacy||jobId);
+ verify(title[1]==='0.1'||title[1]==='0.2'||(origin&&area>0));
+ verify(h>0&&w>0&&n>0&&Number.isSafeInteger(n)&&Number.isFinite(h*n+w)&&(profile!==1||w>=h));
+ verify(rows[index++]==='G21'&&rows[index++]==='G90'&&rows[index++]==='; START');
  const pts=[],jump=[],cmd=[],layer=[],kinds=new Set(),lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
- let z=1,tr=false,dist=0,idles=0,arc;
- const turns=new Map(),arcs=[];
- for(const row of rows){
+ const turns=new Map(),arcs=[],seams=[];
+ let z=1,tr=false,dist=0,idles=0,pass,previous,paths=0,ramps=0;
+ const atZ=(p,height)=>Math.abs(p[2]-height)<.0002;
+ function finish(){
+   if(!pass)return;
+   verify(!tr&&pts.length>pass.start+1);
+   const destination=(z-1+(pass.kind==='SPIRAL'))*h;
+   verify(atZ(pts.at(-1),destination));
+   if(pass.kind==='CLOSED')verify(norm(sub(pts[pass.start],pts.at(-1)))<.0001);
+   previous=pass;
+ }
+ for(;index<rows.length-1;index++){
+   const row=rows[index];
+   if(!row)continue;
    if(row.startsWith('; LAYER ')){
-     const p=row.trim().split(/\s+/);z=+p[2];kinds.add(p[3]);
-     verify(Number.isInteger(z)&&z>=1&&z<=n);
+     finish();
+     const m=row.match(/^; LAYER (\d+)\s+(SPIRAL|OPEN|CLOSED)\s+PATH (\d+)$/);
+     verify(m&&pts.length&&+m[3]===paths+1);
+     const kind=m[2],num=+m[1];
+     verify(num<=n&&(!paths?num===1:num===z||num===z+1));
+     if(kind==='SPIRAL')verify(num<n&&(!previous||previous.kind==='SPIRAL'&&num===z+1));
+     if(previous?.kind==='SPIRAL')verify(num===z+1&&kind!=='OPEN');
+     z=num;paths++;kinds.add(kind);
+     pass={layer:z,kind,start:pts.length-1,linked:false};
+     continue;
    }
-   if(row.startsWith('; TURN ')){
-     const match=row.match(/ R=([\d.]+) STEPS=(\d+)$/);
-     verify(match&&+match[1]>0&&+match[2]>1&&pts.length>0&&!arc);
-     arc={start:pts.length-1,steps:+match[2],r:+match[1],layer:z};
-     turns.set(arc.start,arc.steps);
+   if(row.startsWith('; SEAM_CHECK ')){
+     verify(pass?.kind==='CLOSED'&&previous?.kind==='SPIRAL'&&!pass.seam);
+     const m=row.match(/^; SEAM_CHECK LAYER=(\d+) LOW_MM=(\S+) LOOP_MM=(\S+)$/);
+     verify(m&&+m[1]===z&&number(m[2])>=0&&number(m[3])>0&&+m[2]<=+m[3]);
+     pass.seam=true;seams.push({layer:z,low:+m[2],loop:+m[3]});
+     continue;
    }
-   if(row.startsWith('; RIM ')&&arc){
-     const total=+row.split(' ')[2];
-     verify(Number.isInteger(total)&&total>=arc.steps);
-     arc.end=arc.start+total;arcs.push(arc);arc=null;
+   if(row==='; RESUME'){
+     verify(tr&&pts.length>pass.start+1&&atZ(pts.at(-1),(z-1)*h));
+     pass.start=pts.length-1;tr=false;continue;
    }
-   if(row.startsWith('; TRAVEL')){tr=true;idles++}
-   if(row.startsWith('; RESUME'))tr=false;
-   if(row.startsWith(';')||row==='G21'||row==='G90'||!row.trim())continue;
-   const point=row.trim().match(/^G1 X(-?[\d.]+) Y(-?[\d.]+) Z(-?[\d.]+) F([\d.]+)$/);
-   verify(point&&+point[4]>0&&Number.isFinite(+point[4]));
-   const a=point.slice(1,4).map(Number);
-   verify(a.every(Number.isFinite));
+   if(row.startsWith(';')){
+     verify(previous&&pass.start===pts.length-1&&!pass.linked&&pass.kind!=='SPIRAL'&&previous.kind!=='SPIRAL');
+     pass.linked=true;
+     if(/^; TRAVEL(?: \| .*)?$/.test(row)){tr=true;idles++;continue}
+     verify(z===previous.layer+1);
+     if(row==='; JOIN'){pass.start++;continue}
+     verify(previous.kind==='OPEN'&&pass.kind==='OPEN');
+     const turn=row.match(/^; TURN R=(\S+) STEPS=(\d+)$/);
+     const rim=(turn?rows[++index]:row)?.match(/^; RIM (\d+)$/);
+     verify(rim&&+rim[1]>0&&+rim[1]<=rows.length);
+     const total=+rim[1];
+     if(turn){
+       const r=number(turn[1]),steps=+turn[2],start=pass.start;
+       verify(r>0&&2*r<h&&steps>1&&steps<total);
+       turns.set(start,steps);
+       arcs.push({start,steps,r,layer:z,end:start+total,lower:previous.start});
+       ramps+=total-steps;
+     }
+     pass.start+=total;
+     continue;
+   }
+   const point=row.match(/^G1 X(\S+) Y(\S+) Z(\S+) F(\S+)$/);
+   verify(point);
+   const a=point.slice(1,4).map(number),f=number(point[4]);
+   verify(f>0);
    verify(pts.length<1600000,'count');
-   if(pts.length)dist+=norm(sub(a,pts[pts.length-1]));
+   if(!pts.length)verify(a.every(v=>v===0));
+   else{
+     verify(pass&&(!previous||previous.kind==='SPIRAL'||pass.linked));
+     const prev=pts.at(-1),ds=norm(sub(a,prev));
+     verify(ds>0);dist+=ds;
+     if(!tr){
+       if(feed!==undefined)verify(f===feed);
+       verify(a[2]>=prev[2]);
+       if(pass.kind!=='SPIRAL'&&pts.length>=pass.start)verify(atZ(a,(z-1)*h));
+     }
+   }
    a.forEach((x,i)=>{lo[i]=Math.min(lo[i],x);hi[i]=Math.max(hi[i],x)});
    pts.push(a);jump.push(tr);cmd.push(row);layer.push(z);
  }
+ finish();
  verify(pts.length>=2,'count');
- verify(!arc&&arcs.every(a=>a.end<pts.length&&layer[a.end]===a.layer)&&dist>0&&Number.isFinite(dist));
+ verify(paths>0&&z+(pass.kind==='SPIRAL')===n&&idles+1===+end[1]&&dist>0&&Number.isFinite(dist));
+ if(jobId)verify(expectedPoints===pts.length&&expectedRamps===ramps);
  const kind=kinds.size>1?'MIXED':[...kinds][0];
- const origin=text.slice(0,900).match(/^; ORIGIN_MM X=([-\d.]+) Y=([-\d.]+) Z=([-\d.]+)/m)?.slice(1).map(Number);
- const flowMeta=text.slice(0,900).match(/^; FLOW .*$/m)?.[0]||'';
- const field=key=>Number(flowMeta.match(new RegExp(' '+key+'=([0-9.]+)'))?.[1]);
- return {pts,jump,cmd,layer,idles,kind,dist,turns,arcs,profile,h,w,n,origin,metaGain:field('GAIN'),area:field('EFFECTIVE_MM2'),mid:lo.map((x,i)=>(x+hi[i])/2),span:sub(hi,lo)};
+ return {pts,jump,cmd,layer,idles,kind,dist,turns,arcs,seams,profile,h,w,n,origin,metaGain,area,measured,jobId,ramps,
+   mid:lo.map((x,i)=>(x+hi[i])/2),span:sub(hi,lo)};
 }
-// Validate the entire sidecar before replacing the current selection. Coordinates
-// distinguish exports which happen to have the same number of layers and turns.
+// Independently verify offsets and cross-section overlap against the polyline.
+function rampDistance(pts,begin,end,x,y){
+ let best=Infinity;
+ for(let i=begin;i<end;i++){
+   const a=pts[i],b=pts[i+1],vx=b[0]-a[0],vy=b[1]-a[1],d=vx*vx+vy*vy;
+   if(d<1e-14)continue;
+   const u=x-a[0],v=y-a[1],q=Math.max(0,Math.min(1,(u*vx+v*vy)/d));
+   best=Math.min(best,(u-vx*q)**2+(v-vy*q)**2);
+ }
+ return Math.sqrt(best);
+}
+function rampOverlap(dx,dz,{w,h,profile}){
+ if(dx>=w||dz>=h)return 0;
+ if(profile===2)return (1-dx/w)*(1-dz/h);
+ if(profile===1&&w>h){
+   const r=h/2,flat=(w-h)/2,dy=(h-dz)/256;
+   const width=y=>flat+Math.sqrt(Math.max(0,r*r-y*y));
+   let sum=0;
+   for(let i=0;i<128;i++){
+     const y=dz/2+dy*(i+.5),a=width(y);
+     sum+=Math.max(0,Math.min(2*a,a+width(y-dz)-dx));
+   }
+   return 2*dy*sum/((w-h)*h+Math.PI*r*r);
+ }
+ const d=Math.min(1,Math.hypot(dx/w,dz/h));
+ return 2*(Math.acos(d)-d*Math.sqrt(1-d*d))/Math.PI;
+}
 function readFlow(text,j){
  const rows=text.trim().split(/\r?\n/),keys=rows.shift().split(',');
- const required='layer segment x_end_mm y_end_mm z_end_mm ds_mm s_mid_mm overlap_pct gain feed_mm_min base_ml_min target_ml_min profile_id effective_mm2'.split(' ');
+ const required='layer segment x_end_mm y_end_mm z_end_mm ds_mm s_mid_mm xy_mid_mm z_gap_mid_mm overlap_pct gain cut_pct feed_mm_min base_ml_min target_ml_min target_mm3_per_mm target_mm3 profile_id effective_mm2 measured_mm2'.split(' ');
  const cols=required.map(k=>keys.indexOf(k)),check=ok=>verify(ok,'flow');
- check(cols.every(i=>i>=0)&&rows.length>0&&j.arcs.length);
- let cursor=0;
+ const idCol=keys.indexOf('job_id');
+ check(cols.every(i=>i>=0)&&rows.length>0&&j.arcs.length&&rows.length===j.ramps);
+ check(keys.length===required.length+Number(!!j.jobId)&&(idCol>=0)===!!j.jobId);
+ const close=(a,b)=>Math.abs(a-b)<1e-6+Math.abs(b)*1e-8;
+ const {h,w,profile}=j;
+ const area0=profile===2?w*h:profile===1?(w-h)*h+Math.PI*h*h/4:Math.PI*w*h/4;
+ let cursor=0,expectedGain=j.metaGain,expectedArea=j.area,expectedMeasured=j.measured;
  const table=j.arcs.map(a=>{
    const parts=[];
    let L=0,gain,base;
    for(let i=a.start+a.steps+1;i<=a.end;i++){
-     const fields=rows[cursor++]?.split(',');
-     check(fields&&fields.length===keys.length);
-     const nums=cols.map(index=>fields[index].trim()===''?NaN:+fields[index]);
+     const fields=rows[cursor++].split(',');
+     check(fields.length===keys.length&&(!j.jobId||fields[idCol]===j.jobId));
+     const nums=cols.map(index=>/^-?\d+(?:\.\d+)?$/.test(fields[index])?+fields[index]:NaN);
      check(nums.every(Number.isFinite));
-     const [layer,segment,x,y,z,ds,s,overlap,k,f,q,target,profile,area]=nums;
-     check(layer===a.layer&&segment===parts.length+1&&norm(sub([x,y,z],j.pts[i]))<.0001);
-     check(ds>0&&Math.abs(ds-norm(sub(j.pts[i],j.pts[i-1])))<.0001&&Math.abs(s-L-ds/2)<.001);
-     check(k>=0&&k<=1&&overlap>=0&&overlap<=100&&profile===j.profile&&q>0&&area>0);
-     check(Math.abs(q*(1-k*overlap/100)-target)<.0001&&Math.abs(q-f*area/1000)<.0001);
+     const [layer,segment,x,y,z,ds,s,xy,dz,overlap,k,cut,f,q,target,per,volume,shape,area,measured]=nums;
+     const u=j.pts[i-1],v=j.pts[i],length=norm(sub(v,u));
+     check(layer===a.layer&&segment===parts.length+1&&norm(sub([x,y,z],v))<.0001);
+     check(ds>0&&close(ds,length)&&close(s,L+length/2));
+     check(xy>=0&&close(xy,rampDistance(j.pts,a.lower,a.start,(u[0]+v[0])/2,(u[1]+v[1])/2)));
+     check(dz>=0&&close(dz,(u[2]+v[2])/2-j.pts[a.start][2]));
+     check(overlap>=0&&overlap<=100&&Math.abs(overlap-100*rampOverlap(xy,dz,j))<.0001);
+     check(k>=0&&k<=1&&cut>=0&&cut<=100&&close(cut,k*overlap));
+     check(shape===profile&&q>0&&f>0&&area>0&&measured>=0&&close(area,measured||area0));
      check(Math.abs(f-Number(j.cmd[i].split(' F')[1]))<.0001);
-     if(Number.isFinite(j.metaGain))check(Math.abs(k-j.metaGain)<.0001);
-     if(Number.isFinite(j.area))check(Math.abs(area-j.area)<.0001);
+     check(close(q,f*area/1000)&&target>=0&&close(target,q*(1-cut/100)));
+     check(per>=0&&volume>=0&&close(per,area*(1-cut/100))&&close(volume,per*length));
+     expectedGain??=k;expectedArea??=area;expectedMeasured??=measured;
+     check(k===expectedGain&&area===expectedArea&&measured===expectedMeasured);
      if(parts.length)check(gain===k&&q===base);
-     gain=k;base=q;L+=ds;
+     gain=k;base=q;L+=length;
      parts.push({ds,s,overlap});
    }
    return parts.length?{parts,L,gain,base}:null;
@@ -303,32 +416,61 @@ function geometry(){
  let ptr=0;
  for(const a of pts){v.set(a,ptr);v[ptr+4]=1;ptr+=6}
  let prev, arc, previousSide;
+ const turnEnds=new Map(job.arcs.map(a=>[a.start,a.end]));
  const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const sideAt=i=>{const t=sub(pts[i+1],pts[i]);return unit([-t[1],t[0],0])};
  if(job.mesh)for(let i=0;i<N;i++){
   const p=pts[i],a=(i&&!jump[i])?pts[i-1]:p,b=i+1<N&&!jump[i+1]?pts[i+1]:p;
-  const t=unit(sub(b,a));
-  let side=unit([-t[1],t[0],0]);
+  let t=unit(sub(b,a));
   const steps=job.turns?.get(i);
+  if(jump[i]){arc=undefined;previousSide=undefined}
   if(steps>1 && i+steps<N){
     let a=sideAt(i),b=sideAt(i+steps-1);
     if(previousSide && dot3(a,previousSide)<0)a=a.map(x=>-x);
     if(dot3(a,b)<0)b=b.map(x=>-x);
-    arc={a,b,i,steps};
+    arc={a,b,i,steps,end:turnEnds.get(i)};
   }
+  // Match StrokeMesh. Bisect the two unit directions even for unequal steps.
+  // A profile offset d consumes dot(d, out-in)/2 along each adjacent segment.
+  // Limit that on the INSIDE only. No changes to motion or extrusion estimates.
+  let bend,shrink=0;
+  // The trimmed incoming chord and the first outgoing step can be very
+  // short. Use the same bound at their opposite ends as well.
+  if((arc && i<=arc.end+1) || job.turns.has(i+1)){
+    const u=sub(p,a),v=sub(b,p),span=Math.min(norm(u),norm(v));
+    if(span>0){
+      const lo=unit(u),hi=unit(v),bisector=lo.map((x,k)=>x+hi[k]);
+      if(norm(bisector)>1e-8){t=unit(bisector);bend=sub(hi,lo);shrink=.8*span}
+    }
+  }
+  let side=unit([-t[1],t[0],0]);
   if(arc && i<=arc.i+arc.steps){
     const k=(i-arc.i)/arc.steps;
     side=unit(arc.a.map((v,q)=>v*(1-k)+arc.b[q]*k));
   }
+  if(bend)side=unit(side.map((x,k)=>x-t[k]*dot3(t,side)));
   if(norm(side)<.1)side=previousSide||[0,1,0];
   if(arc && previousSide && dot3(side,previousSide)<0)side=side.map(x=>-x);
   previousSide=side;
-  const up=unit([-t[2]*side[1],t[2]*side[0],t[0]*side[1]-t[1]*side[0]]);
+  const up=unit([t[1]*side[2]-t[2]*side[1],t[2]*side[0]-t[0]*side[2],t[0]*side[1]-t[1]*side[0]]);
+  if(bend){
+    const x=Math.abs(dot3(side,bend)),y=Math.abs(dot3(up,bend));
+    const reach=.5*(capsule?(w-h)*x+h*Math.hypot(x,y):profile===2?w*x+h*y:Math.hypot(w*x,h*y));
+    shrink=reach>shrink?(1-shrink/reach)/dot3(bend,bend):0;
+  }
   const ring=[];
   for(let j=0;j<=rings;j++){
    const [dx,dy,nx,ny]=section[j%rings];
-   const q=p.map((val,k)=>val+side[k]*dx+up[k]*dy);
-   const n=unit(side.map((val,k)=>val*nx+up[k]*ny));
+   const offset=side.map((val,k)=>val*dx+up[k]*dy);
+   const normal=side.map((val,k)=>val*nx+up[k]*ny);
+   if(shrink && dot3(offset,bend)>0){
+     const d=shrink*dot3(offset,bend);
+     // Inverse transpose for the compressed side of the profile.
+     const e=shrink*dot3(normal,bend)/(1-shrink*dot3(bend,bend));
+     for(let k=0;k<3;k++){offset[k]-=d*bend[k];normal[k]+=e*bend[k]}
+   }
+   const q=p.map((val,k)=>val+offset[k]);
+   const n=unit(normal);
    ring.push(q.concat(n));
    if(i){v.set(prev[j],ptr);ptr+=6;v.set(ring[j],ptr);ptr+=6}
   }
@@ -410,7 +552,12 @@ function paint(){
 }
 function showWarning(){
  const id=problem||(!gl?'gl':!job?.mesh?'limit':'');
- $('error').textContent=id?t(...(errors[id]||errors.read)):'';
+ const messages=id?[t(...(errors[id]||errors.read))]:[];
+ if(!problem&&job){
+   if(!job.jobId)messages.push(t('旧版文件无作业编号，无法核验编号。','Legacy export. No job ID to verify.'));
+   if(job.ramps&&!job.table)messages.push(t('仅显示运动轨迹。请配对同次导出的 .flow.csv 查看挤出量。','Motion only. Load the matching .flow.csv to inspect extrusion.'));
+ }
+ $('error').textContent=messages.join(' ');
 }
 function buttons(){
  $('toggle').textContent=line?t('看线宽','Beads'):t('看中心线','Centerline');
@@ -431,6 +578,13 @@ function labels(){
  const j=job;
  $('file').textContent=j.file||[ '02  /  VASE','03  /  WAVE WALL','04  /  SIDE SLOT','01  /  SLOPED RIM'][j.index];
  const info=[];
+ if(j.jobId)info.push(t('作业编号 ','Job ID ')+j.jobId);
+ const seam=j.seams.find(s=>s.low>0);
+ $('seamWarning').hidden=!seam;
+ $('seamWarning').textContent=seam?t(
+   '请复核第 '+seam.layer+' 层平接圈。约 '+seam.low.toFixed(2)+' mm 的路径高差不足半层，且横向偏移小于线宽。',
+   'Check the level pass on layer '+seam.layer+'. About '+seam.low.toFixed(2)+' mm lies within half a layer vertically and one line width laterally of the preceding spiral.'
+ ):'';
  if(j.origin?.every(Number.isFinite))info.push(t('首点在原模型中的坐标','First point in source model')+' XYZ ('+j.origin.join(', ')+') mm');
  if(Number.isFinite(j.area))info.push(t('单位长度挤出量 ','Volume per length ')+j.area+' mm³/mm');
  $('metadata').textContent=info.join(' · ');

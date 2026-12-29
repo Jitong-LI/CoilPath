@@ -2,6 +2,9 @@
 
 _SAVED = "Last export"
 _LABELS = {
+    "未完成导出。": "Export not completed. ",
+    "导出文件复读校验失败。": "File verification failed.",
+    "未能清理临时或不完整文件，请检查 ": "Check these temporary or incomplete files: ",
     # Input validation and selection.
     "请先为 Rhino 模型设置长度单位。": "Set the Rhino model units first.",
     "无法确定文档单位。": "Could not read document units.",
@@ -40,6 +43,8 @@ _LABELS = {
     "断开": "Break",
     "路径摘录": "Path sample",
     "检查层 ": "Layer ",
+    r"\n请复核平接层 ": r"\nCheck level pass ",
+    " · 低间距 ": " · Low pitch ",
     r"\n末层显示到达此截面的最后一圈。": r"\nShowing the final turn to this section.",
 
     # Summary. Keep phrases short enough for the fixed-width GH panel.

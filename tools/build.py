@@ -70,7 +70,7 @@ def generate(english=False):
         tree=stock(path)
         header=tree.find('.//chunk[@name="DefinitionProperties"]')
         setval(header,'Name',filename)
-        setval(header,'Description','CoilPath 0.3 | Single-wall toolpaths | Jitong-LI | https://github.com/Jitong-LI/CoilPath | Noncommercial, see LICENSE')
+        setval(header,'Description','CoilPath 0.3.1 | Single-wall toolpaths | Jitong-LI | https://github.com/Jitong-LI/CoilPath | Noncommercial, see LICENSE')
         view=child(header,'Projection')
         for k in item(view,'Target'):k.text='40'
         item(view,'Zoom').text='0.82'
@@ -251,7 +251,7 @@ def generate(english=False):
         show('Path',output['Display'],(193,109,75),420,818)
         show('Move',output['Motion'],(35,128,191),420,871)
         show('Start',output['Starts'],(37,145,100),420,924)
-        group(T('COILPATH   /   0.3','COILPATH   /   0.3'),sand)
+        group(T('COILPATH   /   0.3.1','COILPATH   /   0.3.1'),sand)
         note(T('单壁挤出路径  ·  Jitong-LI\n01 选模型   02–06 调整   07 导出\n\n仅限非商业使用，商用需书面许可。\nhttps://github.com/Jitong-LI/CoilPath\njitong@dotmail.com',
                'Single-wall paths  ·  Jitong-LI\n01 Select   02–06 Adjust   07 Export\n\nNoncommercial. See LICENSE.\nhttps://github.com/Jitong-LI/CoilPath\njitong@dotmail.com'),740,0,238,144)
         group(T('接口   下游数据','Ports   Downstream data'),stone)
@@ -261,7 +261,7 @@ def generate(english=False):
             group(title,rgb)
             panel({'Report':T('连续性与换层','Continuity and turns'),'FlowInfo':T('每毫米挤出量与体积流量','Volume per mm and flow'),
                    'Details':T('层号 · 走法 · 端点','Layer, move and endpoints'),'File':T('文件位置','File location')}[port],'',1032,y,376,h,tuple(round(0.35*t+0.65*252) for t in rgb),output[port])
-        report(T('09   路径摘要  ·  先核对笔数与空层','09   Summary  ·  Check strokes and gaps'),'Report',0,242,mint)
+        report(T('09   路径摘要  ·  先核对笔数与空层','09   Summary  ·  Check strokes and gaps'),'Report',0,258,mint)
         report(T('10   斜升段挤出量  ·  仅供试算','10   Ramp flow  ·  Estimate only'),'FlowInfo',305,151,mint)
         report(T('11   路径摘录  ·  局部坐标 mm','11   Path excerpt  ·  Local mm'),'Details',518,194,sky)
         report(T('12   导出状态  ·  仅运动文件和数据表','12   Export status  ·  Motion and data only'),'File',774,170,sand)

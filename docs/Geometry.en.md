@@ -43,3 +43,9 @@ For each segment of length Δs, the target volume is A(1 − kφ)Δs and estimat
 | FlowInfo / FlowPlan | Volume summary and ramp CSV rows |
 
 See the [integration guide](Integration.en.md) for CSV correspondence and units. The solver limits a job to 20,000 layers and about 1.6 million samples. For full-width views above 350,000 points, select a single layer or use the centreline. The browser uses line display above 140,000 points. Playback follows command order. It does not predict elapsed print time.
+
+## Integrity and preview in 0.3.1
+
+The viewer checks the footer, stroke count, layer sequence, final height, turn spans, numeric CSV fields, overlap and volume relations. JOB contains a 32-digit text identifier derived from the job, the point count including positioning and the ramp segment count. The final CSV column job_id must match. Treat this value as text. Identical jobs may share the identifier. Legacy files show a notice. Motion alone can be inspected without its flow table. Both files are staged and read back before the CSV is placed and the motion file committed last. Failed writes trigger cleanup. Check for an orphan CSV after a power loss.
+
+SEAM_CHECK identifies the level pass by LAYER. LOW_MM measures the part of LOOP_MM within half a layer vertically and one line width laterally of the previous spiral at matched fractions of planar arc length. Use this as an inspection cue only. The preview limits the inner sweep according to curvature at tight turns to prevent inverted strips. Motion, nominal outer dimensions and volume calculations are unchanged. Physical deposition still requires validation.

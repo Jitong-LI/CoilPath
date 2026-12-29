@@ -14,7 +14,7 @@ For private reports include your version, environment and a brief description. R
 
 ## 公开引用原作
 
-> Jitong-LI. CoilPath 0.3.0-beta [Computer software]. https://github.com/Jitong-LI/CoilPath
+> Jitong-LI. CoilPath 0.3.1 [Computer software]. https://github.com/Jitong-LI/CoilPath
 
 ## 分发改版
 

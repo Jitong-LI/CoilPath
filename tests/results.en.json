@@ -1,6 +1,6 @@
 {
   "rhino": "8.38.26343.13002",
-  "sha256": "e39b26160ee612b1c5c83a629eb8c26e5b9d34748a9c21b80b6cda8e61b80a52",
+  "sha256": "bdb538b101a8d3ef59fc04364b16b146213d1fd61bf82d530d51a91f3ee11de3",
   "cases": [
     {
       "name": "first-open",
