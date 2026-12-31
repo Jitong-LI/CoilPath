@@ -1,18 +1,36 @@
 # CoilPath
 
-[Quick start](Start.html) · [中文](README.zh-CN.md) · 0.3.1 · Rhino 8 / Grasshopper · [Noncommercial license](LICENSE)
+[Quick start](Start.html) · [中文](README.zh-CN.md) · 1.0.0 · Rhino 8 / Grasshopper · [Noncommercial license](LICENSE)
 
-Plan single-wall extrusion paths from surfaces. CoilPath detects open and closed slices, connects spiral loops and rounds reversals along sloping rims. Check the path before exporting local XYZ motion and estimated extrusion volumes.
+CoilPath turns a single-wall surface into an extrusion path. Spiral up closed contours, follow the edge when a slice opens and check line spacing and estimated volume before export.
 
-**[Download v0.3.1](https://github.com/Jitong-LI/CoilPath/releases/download/v0.3.1/CoilPath-v0.3.1.zip)** · Unzip and open Start.html. Tested on macOS with Rhino 8.38. Windows feedback is welcome.
+**[Download CoilPath v1.0.0](https://github.com/Jitong-LI/CoilPath/releases/download/v1.0.0/CoilPath-v1.0.0.zip)** · Extract the package and open `Start.html`. **Software tested only on macOS with Rhino 8.38. Windows remains unverified.**
+
+## Printed on H2S · A sloped rim in one stroke
+
+<a href="docs/prints/h2s-vase.png"><img src="docs/prints/h2s-vase.png" width="69%" alt="White sloped-rim vase on the H2S build plate"></a> <a href="docs/prints/h2s-rim.jpg"><img src="docs/prints/h2s-rim.jpg" width="28.8%" alt="Layer lines turning back at the rim"></a>
+
+This PLA Basic vase was printed on a Bambu Lab H2S. After 222 closed sections, the sloping rim opens the contour. **51 rounded turns** connect the last 52 arcs into one continuous stroke. Follow the lines in the close-up to see where each pass reverses.
+
+**5% scale · 0.4 mm nozzle · 0.20 mm layers · 0.60 mm line width**
+
+[Photos and job settings](docs/H2S-vase.md) · [Bambu Lab adapter](addons/Bambu/README.md) · [Share a print](https://github.com/Jitong-LI/CoilPath/discussions/categories/show-and-tell)
+
+## Getting started
+
+[Read-only API](docs/API.en.md) · [Verification](docs/Verification.md) · [Material estimates](Materials.html)
+
+**Calibration**　Choose gauge 07 to 09 in the input menu. [Record data and fit a response curve](Materials.html). [Calibration guide](docs/Integration.en.md)
+
+**Curve input and texture**　In group 01 choose contours or raw polylines. Use [Texture.html](Texture.html) to map local images in group 04. [Limitations](docs/Geometry.en.md)
 
 **Explore without Rhino.** Extract the package, open [Preview.html](Preview.html) in a browser and select English. Zoom into a turn and step through the rim. The viewer works offline.
 
 **Slice a model.** Open [CoilPath.en.gh](CoilPath.en.gh) in Grasshopper for Rhino 8. It includes a C# script and native components. No Clipper2GH or separate installer is required. Give the script time to compile on first use. [Chinese definition](CoilPath.gh)
 
-**Motion data only.** Exports do not control extrusion or configure a machine. Do not send them directly to a printer. See the [integration guide](docs/Integration.en.md).
+**Optional Bambu Lab conversion**　Grasshopper exports XYZ motion and flow estimates. Do not send the raw export to a printer. In [Preview](Preview.html#bambuPanel), choose H2S or A1, material and scale, then check and download a machine job. [Guide and legacy plug-in](addons/Bambu/README.md) · [Contribute adapters](docs/Bambu-announcement.md) · [General integration](docs/Integration.en.md)
 
-**0.3.1** checks incomplete and mismatched files, flags tight spacing on the transition pass and corrects the inner turn mesh without changing the motion path. [Method and limits](docs/Geometry.en.md)
+**Inspect and compare**　Try Adaptive H and Ease seam in group 03. Compare pitch, overlap, overhang, layer time and full-path extrusion in the [offline viewer](Preview.html). [Methods and limits](docs/Geometry.en.md)
 
 ![Inspecting a turn and the associated flow estimate](docs/Preview.en.png)
 
@@ -38,6 +56,8 @@ Prepare one wall, oriented along world Z. You can select a surface, Brep, extrus
 2. Set layer height, line width and speeds in group 02. Leave Auto route and Spiral on. Use zero amplitude in group 04 to preserve the shape. Select the profile in group 05. Keep unknown measured volume and flow limits at zero.
 3. Check strokes, travels, empty layers and remaining height in group 09. Group 06 can isolate a layer. Zero shows all layers. **Every export includes the complete job.**
 4. Empty layers block export. Multiple strokes also block it by default. Inspect discontinuities before enabling multiple strokes. Even a continuous stroke needs a review for unsupported spans, collisions and inward offsets at turns.
+
+*Older layout for orientation. The GH file includes additional controls.*
 
 ![The Grasshopper canvas with 15 annotated native groups](docs/Canvas.en.png)
 

@@ -1,0 +1,10 @@
+{
+  "1": {
+    "header": "; CoilPath 1.0.0 | XYZ MOTION ONLY | no extrusion or homing\n; Set the work origin to the physical first point before use.\n; H=2 W=4 slices=50 | mm\n; FLOW EFFECTIVE_MM2=7.14159265 MEASURED_MM2=0 GAIN=0 MAX_ML_MIN=0 FEED_MM_MIN=900\n; ORIGIN_MM X=-31.22438639 Y=0 Z=1\n; Generated with CoilPath by Jitong-LI | https://github.com/Jitong-LI/CoilPath\n; PROFILE 1\n; JOB 45207154225372628397858828782159 POINTS=12545 RAMPS=0 CRC32=5F418A26\n",
+    "sha256": "007111ec78662761a6c87a8fdcc6461b6eacfea8bf35a096f67a7632c58bd06b"
+  },
+  "2": {
+    "header": "; CoilPath 1.0.0 | XYZ MOTION ONLY | no extrusion or homing\n; Set the work origin to the physical first point before use.\n; H=2 W=4 slices=50 | mm\n; FLOW EFFECTIVE_MM2=8 MEASURED_MM2=0 GAIN=0 MAX_ML_MIN=0 FEED_MM_MIN=900\n; ORIGIN_MM X=-31.22438639 Y=0 Z=1\n; Generated with CoilPath by Jitong-LI | https://github.com/Jitong-LI/CoilPath\n; PROFILE 2\n; JOB 08351570494725043434612891012944 POINTS=12545 RAMPS=0 CRC32=79E51AF9\n",
+    "sha256": "c46fe4a3ff0959653547c85a1a2d4244d55c8e01298e7e817e4bd266365abb0b"
+  }
+}

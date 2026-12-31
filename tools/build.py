@@ -18,7 +18,7 @@ ac2bc2cb-70fb-4dd5-9c78-7e1ea97fe278
 a8b97322-2d53-47cd-905e-b932c3ccd74e
 59e0b89a-e487-49f8-bab8-b5bab16be14c
 """.split()
-TYPES = dict(geometry='c37956f4-d39c-49c7-af71-1e87f8031b26',
+TYPES = dict(string='9e93878a-f9c5-4f0a-8a70-584bf09f24bb',geometry='c37956f4-d39c-49c7-af71-1e87f8031b26',
              real='19ff81a2-dc4f-4035-8de9-26224c561321',
              integer='48d01794-d3d8-4aef-990e-127168822244',
              boolean='d60527f5-b5af-4ef6-8970-5f96fe412559')
@@ -70,7 +70,7 @@ def generate(english=False):
         tree=stock(path)
         header=tree.find('.//chunk[@name="DefinitionProperties"]')
         setval(header,'Name',filename)
-        setval(header,'Description','CoilPath 0.3.1 | Single-wall toolpaths | Jitong-LI | https://github.com/Jitong-LI/CoilPath | Noncommercial, see LICENSE')
+        setval(header,'Description','CoilPath 1.0.0 | Single-wall toolpaths | Jitong-LI | https://github.com/Jitong-LI/CoilPath | Noncommercial, see LICENSE')
         view=child(header,'Projection')
         for k in item(view,'Target'):k.text='40'
         item(view,'Zoom').text='0.82'
@@ -112,6 +112,7 @@ def generate(english=False):
             if source is not None:
                 connect(a,source)
                 setval(a,'WireDisplay',2,'int32')
+            return a
         def note(text,x,y,w=316,h=59):
             rgb=groups[-1][1]
             labels=[
@@ -154,10 +155,10 @@ def generate(english=False):
             setval(g,'WireDisplay',2,'int32')
             connect(m,s)
         group(T('01   选择模型','01   Choose a model'),sand)
-        note(T('先试斜口圆筒。换模型时，右键下方灰色图标\n选 Set one Geometry，再切至「我的模型」。',
-               'Right-click the grey Geometry icon below,\nSet one Geometry, then pick My model.'),0,0,316,71)
-        source=menu(T('输入','Input'),46,84,T(['我的模型 · Rhino','波浪墙','闭合花器','多轮廓 · 断笔检查','斜口圆筒 · 入门'],
-               ['My model · Rhino','Wave wall','Closed vase','Separate objects','Inclined rim · start']),4)
+        note(T('右键灰色图标设置模型或曲线，再选择输入。\n标定示例 H4 W12 F900，07 取中间 100 mm。\n在 Materials.html 记录数据。',
+               'Set Geometry, then select input. Gauge 07\nuses the middle 100 mm. Try H4 W12 F900.\nLog measurements in Materials.html.'),0,0,316,71)
+        source=menu(T('输入','Input'),46,84,T(['我的模型 · Rhino','波浪墙','闭合花器','多轮廓 · 断笔检查','斜口圆筒 · 入门','按层曲线 · 单壁','原始折线 · 按顺序','07 标定 · 200 mm 直线','08 标定 · 十层墙','09 标定 · 十层圆筒'],
+               ['My model · Rhino','Wave wall','Closed vase','Separate objects','Inclined rim · start','Contours · by height','Raw polylines · in order','07 Gauge · 200 mm line','08 Gauge · 10 layer wall','09 Gauge · 10 layer cylinder']),4)
         model=obj(5,'Geometry',122,120,70,24)
         setval(model,'Hidden','true','bool')
         setval(model,'Optional','true','bool')
@@ -169,16 +170,23 @@ def generate(english=False):
         feed=slider(T('路径速度','Path speed'),0,351,900,1,6000,0)
         move=slider(T('空移速度','Travel speed'),0,385,1500,1,9000,0)
         group(T('03   连续路径与折返','03   Paths and turns'),mint)
-        note(T('开路自动往返，闭路可螺旋。自动半径取层高的\n27.5%。关闭自动半径后，手动 R 为 0 时直接折返。',
-               'Reverse open paths. Spiral closed loops.\nAuto R uses 27.5% of H. For direct turns,\nswitch Auto R off and set R to zero.'),0,466,316,80)
+        note(T('开路往返，闭路螺旋。自动半径为 0.275 H。\n自适应重切闭路，缓和调整开口前三圈。\n直接折返请关闭自动半径并设 R 为零。',
+               'Auto R = 0.275 H. For direct turns, turn it off\nand set R to zero. Adaptive H recuts loops.\nEase the last 3 turns before an opening.'),0,466,316,80)
         adaptive=toggle(T('自动往返与接缝','Auto route'),26,562,True)
         spiral=toggle(T('闭路螺旋','Spiral'),190,562,True)
         auto_r=toggle(T('自动半径','Auto R'),26,598,True)
         turn=slider(T('手动 R · mm','Manual R · mm'),0,637,0,0,10)
-        group(T('04   闭路纹理  ·  可选','04   Texture  ·  optional'),stone)
-        note(T('振幅为 0 时保留原形。开启后只影响闭路。','Leave amplitude at 0 for the original shape.\nTexture applies to closed loops only.'),0,720,316,65)
-        ripple=slider(T('振幅 · mm','Amplitude · mm'),0,803,0,0,5)
-        ribs=slider(T('每圈波数','Waves per loop'),0,837,16,3,64,0)
+        adaptiveH=toggle(T('自适应层高','Adaptive H'),26,680,False)
+        easeSeam=toggle(T('接缝缓和','Ease seam'),190,680,False)
+        group(T('04   纹理  ·  可选','04   Texture  ·  optional'),stone)
+        note(T('振幅为 0 保留原形。起止层 0 代表不限。\n图像码从 Texture.html 复制，OFF 使用波纹。','Zero amplitude preserves shape. 0 = all layers.\nPaste code from Texture.html or OFF for waves.'),0,758,316,65)
+        ripple=slider(T('振幅 · mm','Amplitude · mm'),0,841,0,0,5)
+        ribs=slider(T('每圈波数','Waves per loop'),0,875,16,3,64,0)
+        twist=slider(T('每层扭转 °','Twist ° per layer'),0,909,10,-180,180)
+        first=slider(T('起始层','From layer'),0,943,0,0,20000,0)
+        last=slider(T('终止层','To layer'),0,977,0,0,20000,0)
+        openTexture=toggle(T('开路纹理','Open texture'),26,1022,False)
+        field=panel(T('图像码','Image code'),'OFF',0,1055,316,58,(238,234,216))
         group(T('05   挤出量试算','05   Estimate extrusion'),mint)
         note(T('选择截面，或填写每毫米实测挤出量。\n实测值和流量上限填 0 时不启用。\n补偿 k 仅用于圆弧后的斜升段，0 为关闭。',
                'Choose a section or enter measured volume.\nSet measurements and cap to 0 to ignore.\nGain k affects ramps only. 0 disables it.'),370,0,316,82)
@@ -189,7 +197,7 @@ def generate(english=False):
         group(T('06   视口与逐层检查','06   Inspect in Rhino'),sky)
         note(T('检查层 0 显示全部，不影响导出。\nZoom Extents 在原点附近查看预览。\n橙色为路径，蓝色为空移，绿色为起点。','Layer 0 shows all. Exports include every layer.\nZoom Extents to see the path near the origin.\nOrange path, blue travel, green starts.'),370,289,316,82)
         bead=toggle(T('预览线宽','Show bead width'),398,386,True)
-        layer=slider(T('检查层 · 0 全部','Inspect layer · 0 all'),370,428,0,0,500,0)
+        layer=slider(T('检查层 · 双击填层号，0 全部','Layer · double-click / 0 all'),370,428,0,0,20000,0)
         group(T('07   导出路径','07   Export toolpaths'),sand)
         note(T('先保存 GH，检查右侧笔数与空层。\n导出局部 XYZ 运动及斜升段挤出量表。\n文件不控制挤出，不能直接上机。','Save this GH file. Check strokes and gaps.\nExport local XYZ and a CSV for ramps.\nNo extrusion control. Do not run on a printer.'),370,516,316,82)
         allow=toggle(T('允许分笔导出','Allow multiple strokes'),396,616,False)
@@ -201,7 +209,10 @@ def generate(english=False):
                 ('Spiral','boolean',spiral),('AutoRadius','boolean',auto_r),('TurnR','real',turn),
                 ('Ripple','real',ripple),('Ribs','integer',ribs),('Profile','integer',profile),
                 ('AreaMM2','real',measured),('QMax','real',qmax),('Gain','real',gain),
-                ('Bead','boolean',bead),('Layer','integer',layer),('AllowGaps','boolean',allow),('Export','boolean',button)]
+                ('Bead','boolean',bead),('Layer','integer',layer),('AllowGaps','boolean',allow),('Export','boolean',button),
+                ('Adaptive','boolean',adaptiveH),('EaseSeam','boolean',easeSeam),
+                ('Twist','real',twist),('TextureFrom','integer',first),('TextureTo','integer',last),
+                ('OpenTexture','boolean',openTexture),('ImageField','string',field)]
         names=['Report','Details','File','Display','Motion','Starts','Paths','Travel','Beads','Origin','Code','Audit','Sections','Stroke','FlowInfo','FlowPlan']
         group(T('08   轨迹计算','08   Compute paths'),mint)
         note(T('由截线生成路径，结果见右侧。','Sections in, toolpaths out.'),740,207,238,56)
@@ -210,6 +221,8 @@ def generate(english=False):
         setval(a,'OutParameter','false')
         setval(a,'Hidden','true','bool')
         code=(ROOT/'src'/'CoilPath.cs').read_text(encoding='utf-8')
+        for module in sorted((ROOT/'src'/'core').glob('*.cs')):
+            code+='\n'+module.read_text(encoding='utf-8')
         if english:
             lang=ROOT/'tools'/'english.py'
             ns={'__name__':'english','__file__':str(lang)}
@@ -251,12 +264,12 @@ def generate(english=False):
         show('Path',output['Display'],(193,109,75),420,818)
         show('Move',output['Motion'],(35,128,191),420,871)
         show('Start',output['Starts'],(37,145,100),420,924)
-        group(T('COILPATH   /   0.3.1','COILPATH   /   0.3.1'),sand)
+        group(T('COILPATH   /   1.0.0','COILPATH   /   1.0.0'),sand)
         note(T('单壁挤出路径  ·  Jitong-LI\n01 选模型   02–06 调整   07 导出\n\n仅限非商业使用，商用需书面许可。\nhttps://github.com/Jitong-LI/CoilPath\njitong@dotmail.com',
                'Single-wall paths  ·  Jitong-LI\n01 Select   02–06 Adjust   07 Export\n\nNoncommercial. See LICENSE.\nhttps://github.com/Jitong-LI/CoilPath\njitong@dotmail.com'),740,0,238,144)
         group(T('接口   下游数据','Ports   Downstream data'),stone)
         note(T('Sections   原始截线\nStroke   整笔轨迹\nPaths   分段轨迹\nTravel   空移\nBeads   条带网格\nOrigin   原模型首点\nCode   运动文件\nFlowPlan   斜升段 CSV\nAudit   换层记录',
-               'Sections   Source slices\nStroke   Continuous strokes\nPaths   Path segments\nTravel   Non-print moves\nBeads   Bead meshes\nOrigin   Model start point\nCode   Motion file\nFlowPlan   Ramp CSV\nAudit   Transition log'),740,742,238,202)
+               'Sections   Source slices\nStroke   Continuous strokes\nPaths   Path segments\nTravel   Non-print moves\nBeads   Bead meshes\nOrigin   Model start point\nCode   Motion file\nFlowPlan   Ramp CSV\nAudit   Transition log'),740,880,238,202)
         def report(title,port,y,h,rgb):
             group(title,rgb)
             panel({'Report':T('连续性与换层','Continuity and turns'),'FlowInfo':T('每毫米挤出量与体积流量','Volume per mm and flow'),

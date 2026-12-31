@@ -14,7 +14,7 @@ For private reports include your version, environment and a brief description. R
 
 ## 公开引用原作
 
-> Jitong-LI. CoilPath 0.3.1 [Computer software]. https://github.com/Jitong-LI/CoilPath
+> Jitong-LI. CoilPath 1.0.0 [Computer software]. https://github.com/Jitong-LI/CoilPath
 
 ## 分发改版
 
@@ -39,3 +39,11 @@ Replace the bracketed text. Display the credit in the project's README or About 
 ## Commercial use
 
 Contact Jitong-LI at [jitong@dotmail.com](mailto:jitong@dotmail.com?subject=CoilPath%20Commercial%20License) for written permission before commercial use. Describe the intended use, product or service, scale and redistribution plans. Exchange confidential information privately. A request alone does not grant permission.
+
+## 机型模板 / Machine templates
+
+拓竹转写附加功能沿用 Jitong-LI 的 Bambu V2 Grasshopper 工具。H2S、A1 的开机、收尾指令与配置来自该工具保存的 Bambu Studio 工单模板。公开包移除了原示例工单信息，并在转写时按当前路径生成定位、挤出、工单摘要及预览。原厂指令、配置和商标的权利归原权利人。CoilPath 的非商业许可仅适用于作者有权许可的部分。
+
+The optional adapter is based on Jitong-LI’s Bambu V2 Grasshopper tool. Its H2S and A1 start and finish sequences and settings come from saved Bambu Studio job templates. The adapter replaces sample data and generates positioning, extrusion, metadata and previews for each path. Third-party material and trademarks remain subject to their respective terms. The CoilPath license applies only to material the author can license.
+
+[Bambu Studio](https://github.com/bambulab/BambuStudio) · [Upstream license](https://github.com/bambulab/BambuStudio/blob/master/LICENSE) · [CoilPath template preparation](tools/bambu_templates.py)

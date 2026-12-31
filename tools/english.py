@@ -2,6 +2,46 @@
 
 _SAVED = "Last export"
 _LABELS = {
+    "标定直线":"Gauge line", "标定直墙":"Gauge wall", "标定圆筒":"Gauge cylinder",
+    "标定试样需要关闭自适应、接缝缓和、纹理振幅和图像。": "For gauges, disable adaptive height, seam easing, amplitude and image.",
+    "纹理使路径折叠或反向，请减小振幅或调整图像。": "Texture folds or reverses a segment. Reduce amplitude or change the image.",
+    "以下连通体没有截线，已停止导出。请调整层高或分开切片。编号 ": "Unsliced components. Export blocked. Change height or slice separately. IDs ",
+    "纹理层号或扭转无效。": "Invalid texture interval or twist.",
+    "图像码损坏，请从 Texture.html 重新复制整行或填 OFF。": "Damaged image code. Paste the full line from Texture.html or enter OFF.",
+    "请在 Geometry 中按列表输入曲线。": "Supply a list of curves in Geometry.",
+    "自定义曲线无法重新切片，请关闭自适应。": "Turn off Adaptive. Curve inputs cannot be re-sliced.",
+    "保留原始路径时，请关闭接缝渐变、纹理振幅和图像。": "Raw paths require seam easing off, amplitude zero and no image.",
+    "曲线输入缺少实体边界，请设手动半径为零或保留自动设置。": "Curves have no surface rim. Set Manual R to 0 or leave Auto R on.",
+    "曲线模式只接受有效曲线，不能混用曲面或网格。": "Provide valid curves only. Remove surfaces and meshes.",
+    "层高不足以在相同端点处抬起并重新开始。": "Height too small to lift and return to a shared endpoint.",
+    "线宽预览失败，请核对曲线、急转和截面尺寸。": "Bead preview failed. Check contours, turns and section dimensions.",
+    "分层曲线": "Layer curves",
+    "原始折线": "Raw paths",
+    "单壁按高度排序 · 无实体边界，仅直接换层": "Single wall by Z · direct links only",
+    " 笔 · 顶点 ": " strokes · Vertices ",
+    r"\n保留顺序与方向 · 不拼接、不螺旋化": r"\nInput order and direction · no joins or spiral",
+    r"\n按笔号检查 · 层高仅用于截面与空移": r"\nInspect by stroke · H for bead and travel",
+    " mm    空移 ": " mm · Travel ",
+    r"\n首点 (0, 0, 0)    线宽 ": r"\nStart (0, 0, 0) · Width ",
+    r"\n每条折线各一笔，空移须外部停挤。": r"\nOne stroke per curve. Stop flow externally for travel.",
+    r"\n请核对下降、交叉与碰撞风险。": r"\nCheck descents, crossings and collisions.",
+    "检查笔 ": "Stroke ",
+    "分层输入仅接受水平曲线。三维折线请用原始路径。": "Layer curves must be horizontal. Use Raw paths for 3D polylines.",
+    "每层只接受一条曲线。相邻高度差必须等于层高，不可跳层。": "Use one curve per layer. Space successive curves by H without gaps.",
+    "分层截线存在自交或无法验证，请拆分后重试。": "Intersecting or unverifiable contour. Split it before retrying.",
+    "原始路径只接受有效直线和折线。请先自行离散曲线。": "Provide lines or polylines only. Discretize smooth curves first.",
+    "导出精度会合并相邻顶点，请调整原始折线。": "Rounding would merge consecutive vertices. Adjust your polyline.",
+    "导出精度会改变开闭状态，请调整原始折线。": "Rounding would change path closure. Adjust your polyline.",
+    "接缝渐变需要至少五条闭合截线，随后转入开路。": "Seam easing needs five or more closed sections followed by open contours.",
+    "自适应需要自动往返、螺旋和至少八条连续闭路。": "Adaptive pitch needs Auto route, Spiral and at least eight closed sections.",
+    "自适应接缝偏移超过线宽，请恢复固定层高。": "Adaptive seam shift exceeds the width. Restore fixed pitch.",
+    "自适应 ": "Adaptive ",
+    "轮廓均匀，保留固定层高": "Uniform shift. Fixed pitch retained.",
+    "三圈接缝渐变": "Three-turn seam easing",
+    "圆端矩形要求线宽不小于最大局部层高。": "Round ends require width at least as large as peak pitch.",
+    r"\n最大层距流量估算 ": r"\nPeak pitch estimate ",
+    "无法测量相邻闭路。": "Cannot measure adjacent closed contours.",
+    "自适应层改变了轮廓拓扑，请恢复固定层高。": "Adaptive contour topology changed. Restore fixed pitch.",
     "未完成导出。": "Export not completed. ",
     "导出文件复读校验失败。": "File verification failed.",
     "未能清理临时或不完整文件，请检查 ": "Check these temporary or incomplete files: ",
@@ -155,6 +195,8 @@ if __name__ == "__main__":
 
     src = Path(__file__).resolve().parents[1] / "src" / "CoilPath.cs"
     source = src.read_text(encoding="utf-8")
+    for module in sorted((src.parent / "core").glob("*.cs")):
+        source+="\n"+module.read_text(encoding="utf-8")
     result = translate(source)
     # Check executable structure and all export-format literals independently.
     assert result.split('"')[::2] == source.split('"')[::2]

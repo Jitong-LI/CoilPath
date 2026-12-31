@@ -1,18 +1,36 @@
 # CoilPath
 
-[图解入门](Start.html)　·　[English](README.md)　·　0.3.1　·　Rhino 8 / Grasshopper　·　[非商业使用许可](LICENSE)
+[图解入门](Start.html)　·　[English](README.md)　·　1.0.0　·　Rhino 8 / Grasshopper　·　[非商业使用许可](LICENSE)
 
-将单壁曲面切成一条或多条喷嘴路径。CoilPath 自动区分开闭截线，闭路可螺旋上升，开路可沿斜口折返。先检查转弯和空移，再导出局部 XYZ 与挤出量估算。
+CoilPath 把单壁曲面切成喷嘴路径。闭合截线可以连续螺旋上升，斜口处的开弧可以沿边缘折返。导出前可查看每一层的线宽、间距和预计挤出量。
 
-**[下载 v0.3.1](https://github.com/Jitong-LI/CoilPath/releases/download/v0.3.1/CoilPath-v0.3.1.zip)**　解压后先打开 Start.html。已验证 macOS Rhino 8.38，欢迎 Windows 用户反馈。
+**[下载 CoilPath v1.0.0](https://github.com/Jitong-LI/CoilPath/releases/download/v1.0.0/CoilPath-v1.0.0.zip)**　完整解压后打开 `Start.html`。**软件仅在 macOS 的 Rhino 8.38 上验证，Windows 尚未验证。**
+
+## H2S 实打 · 一笔打印斜口花瓶
+
+<a href="docs/prints/h2s-vase.png"><img src="docs/prints/h2s-vase.png" width="69%" alt="纹理打印板上的斜口花瓶"></a> <a href="docs/prints/h2s-rim.jpg"><img src="docs/prints/h2s-rim.jpg" width="28.8%" alt="瓶口特写，层纹沿斜边折回"></a>
+
+这只花瓶在 Bambu Lab H2S 上用 PLA Basic 打印完成。瓶身到瓶颈有 222 层闭合截线。到了斜口，喷嘴在边缘做了 **51 次圆弧折返**，把剩下的 52 层开弧接成一笔。点开右图，可以看到沿斜边依次折回的层纹。
+
+**5% 等比缩放 · 0.4 mm 喷嘴 · 0.20 mm 层高 · 0.60 mm 线宽**
+
+[查看实打照片与工单参数](docs/H2S-vase.md) · [查看转写指南](addons/Bambu/README.md) · [分享你的打印](https://github.com/Jitong-LI/CoilPath/discussions/categories/show-and-tell)
+
+## 开始使用
+
+[只读接口和示例](docs/API.zh-CN.md) · [验收与复测方法](docs/Verification.md) · [使用材料试算](Materials.html)
+
+**材料标定**　在 01 组下拉选单层直线、十层墙或十层圆筒。[录入测量与拟合](Materials.html) · [标定说明](docs/Integration.zh-CN.md)
+
+**输入曲线和制作纹理**　在第 01 组选按层曲线或原始折线。用 [Texture.html](Texture.html) 生成第 04 组的图像码。[步骤与限制](docs/Geometry.zh-CN.md)
 
 **只看案例**　解压后双击 [Preview.html](Preview.html)，浏览器离线打开。点「放大折返」，再用左右箭头逐处查看。无需 Rhino、联网或安装组件。
 
 **切自己的模型**　用 Rhino 8 的 Grasshopper 打开 [CoilPath.gh](CoilPath.gh)。使用内置 C# 和原生电池，无需 Clipper2GH。首次编译请稍候。英文版为 [CoilPath.en.gh](CoilPath.en.gh)。
 
-**导出边界**　文件只有运动指令和数据表，没有控制挤出或配置设备。请勿直接发送到打印机。[设备适配与文件交接](docs/Integration.zh-CN.md)
+**导出后可选拓竹转写**　Grasshopper 导出局部 XYZ 和挤出量估算。请勿将原始文件直接上机。在 [Preview.html](Preview.html#bambuPanel) 选择 H2S 或 A1、耗材和比例，再检查并下载机型工单。[附加功能与原插件](addons/Bambu/README.md) · [扩展邀请](docs/Bambu-announcement.md) · [通用设备适配](docs/Integration.zh-CN.md)
 
-**0.3.1 更新**　预览器会拒绝截断和错配的文件，显示平接圈低间距提示。圆弧内侧的显示已按曲率修正，运动路径保持不变。[算法与限制](docs/Geometry.zh-CN.md)
+**分析和对比**　可在第 03 组试用自适应层高与接缝缓和。在预览页加入对比，检查层距、局部重叠、悬挑、逐层时间与全路径挤出量。[用法和限制](docs/Geometry.zh-CN.md)
 
 ![默认斜口圆筒的三维预览与局部流量估算](docs/Preview.zh-CN.png)
 
@@ -38,6 +56,8 @@
 2. 在 02 组设层高、线宽和速度。保留 03 组自动往返及螺旋，04 组振幅保持 0 以保留原形。05 组选截面。未知的实测值、流量上限保留 0。
 3. 检查 09 组的空层、笔数、空移与顶部余高。06 组可只看一层，0 显示全部。**单层检查不会缩小导出范围。**
 4. 空层会阻止导出。分笔默认也会阻止导出。先检查模型与连接，只有确实需要多笔时才开启「允许分笔导出」。一笔连续仍需复核跨空、干涉及折返内收。
+
+*下图为早期版本的分组示意，当前新增控件见 GH 文件。*
 
 ![Grasshopper 画布的 15 个原生注释组](docs/Canvas.zh-CN.png)
 

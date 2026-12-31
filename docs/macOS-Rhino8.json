@@ -1,0 +1,29 @@
+{
+  "result": "passed",
+  "platform": "Darwin",
+  "release": "27.3.0",
+  "architecture": "arm64",
+  "rhino": "8.38.26343.13002",
+  "time_utc": "2026-12-31T02:40:13.525010+00:00",
+  "printer_verified": false,
+  "checks": [
+    "rhino_test",
+    "calibration_check",
+    "curves_check",
+    "relief_check"
+  ],
+  "files": {
+    "CoilPath.gh": "5dad53ff277e4eb79c9873b2e5b925ac8d34f426c4cc1e55559e0a3ae183f966",
+    "CoilPath.en.gh": "b163265c35ebd84a7706b9f6099b1effba8631c1ceee64ada46a2f1b8999293a",
+    "tests/rhino_test.py": "ce5d2b135bbbb3888c3ac82469bd17f37570db7c600559656af9fcf1abfec331",
+    "examples/Inclined.3dm": "d3865d888f65c033fd6f9e85f5389ffcc5bba9fb2d5a56b057a6f7d894dfd393",
+    "examples/InclinedMotion.flow.csv": "993604c7f4604b62af0bcc52de444fc6415f152d87e8c080ebea595a96c13abb",
+    "examples/InclinedMotion.gcode.txt": "ecaacde2f47e2ef7c3fb4eed08855adc6e881a806138a84273558870e55afd89",
+    "examples/SlotMotion.gcode.txt": "2b70e10e4f78ce89492afebe958a6265c0be09ab1b1dd946947d9b140c6ad736",
+    "examples/SlotVessel.3dm": "48be537afa487e7357d21e87de02564a15d36a1b9d67404ce778241fd15f4cb7",
+    "examples/SplitWall.3dm": "ee43384824c934005322a7d4fce6f33c1e2e442628eb5f67d8ced6baf13a302a",
+    "examples/Vase.3dm": "ade870d448f60857e7950ff18d51a540a8ec66ca171c5c543c73d57da8ac4866",
+    "examples/VaseMotion.gcode.txt": "8d51ee5d8144e81c681d17049f52a34c5dbf834299c699020e5cbb26a38d63bc",
+    "examples/WallMotion.gcode.txt": "0d6ec485a18692cdb8cc1b66f6c0d6ea25704c7977c38c24c2fc10f261eaa120"
+  }
+}

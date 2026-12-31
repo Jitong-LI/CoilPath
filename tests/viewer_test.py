@@ -4,7 +4,7 @@ Usage: python3 tests/viewer_test.py [path-to-Chrome-or-Chromium]
 No Rhino, server, external packages or existing browser session required.
 """
 from pathlib import Path
-import re
+import re, json, hashlib
 import shutil
 import subprocess
 import sys
@@ -30,6 +30,16 @@ def chrome_path():
 def main():
     page = (ROOT / 'Preview.html').read_text(encoding='utf-8')
     script = (ROOT / 'tests' / 'viewer_smoke.js').read_text(encoding='utf-8')
+    # Genuine GH jobs share all movement bytes with the default vase.
+    # Check each reassembled payload against its original whole-file digest.
+    profiles = json.loads((ROOT/'tests/profile-exports.json').read_text())
+    sample = (ROOT/'examples/VaseMotion.gcode.txt').read_text(encoding='utf8')
+    moves = sample[sample.index('G21\n'):]
+    jobs = {k:v['header']+moves for k,v in profiles.items()}
+    assert set(jobs)=={'1','2'}
+    for k,payload in jobs.items():
+        assert hashlib.sha256(payload.encode('utf8')).hexdigest()==profiles[k]['sha256']
+    script='const profileExports='+json.dumps(jobs)+';\n'+script
     with tempfile.TemporaryDirectory() as folder:
         temp = Path(folder)
         test = temp / 'viewer.html'

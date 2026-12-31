@@ -103,9 +103,76 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 }
 @media(max-width:390px){#turnBox button,#turnBox select{padding:5px}nav svg{display:none}}
 #guideLine{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
-footer a{color:var(--green);text-underline-offset:3px}#turnBox p{margin-top:4px}</style>
+#heatmap{pointer-events:none}
+.stage.analyzing #canvas{opacity:0}
+.stage.analyzing:focus-within{outline:2px solid var(--green)}
+.stage .tag{min-width:0}
+.stage #analysisMode{background:var(--green);color:white;border-color:var(--green)}
+#analysisPanel{gap:10px}
+#analysisPanel .row{flex-wrap:wrap}
+#analysisPanel dl{border-top:0;margin:0;padding:7px 0;gap:6px 9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#analysisPanel dd{font-size:15px;overflow-wrap:anywhere}
+#analysisPanel dt,#analysisPanel p,#analysisPanel button,#analysisPanel label{font-size:13px}
+#analysisPanel button{padding:5px 10px}
+#analysisPanel h2{font-size:19px;margin:0}
+#analysisPanel input[type=number]{font:inherit;color:inherit;width:100%;padding:5px;border:1px solid #d6d4c9;border-radius:6px;background:#fffefa;cursor:text}
+#analysisPanel .locate label{flex:1;min-width:80px}
+#analysisPanel select{flex:1}
+#analysisPanel .block{background:#eeeee6;padding:12px;border-radius:12px;display:grid;gap:8px}
+#analysisPanel .block button{background:#fffefa}
+#analysisPanel .heatLegend{display:flex;align-items:center;gap:10px;font-size:12px}
+#analysisPanel #heatScale{flex:1;height:7px;border-radius:4px}
+#analysisPanel #heatSegmentInfo,#analysisPanel #heatLayerInfo{color:var(--green)}
+#analysisPanel #heatEstimate{color:#903b20}
+#analysisPanel #heatCommand{margin:0;padding:9px 12px}
+#currentStrategy{color:var(--green);font-size:13px;overflow-wrap:anywhere}
+#analysisPanel #compareAdd{color:white;background:var(--green);border-color:transparent}
+#compareBoard{border-top:1px solid var(--hair);margin:12px 0 24px;padding-top:14px}
+#compareBoard .scroller{margin:12px 0;overflow-x:auto}
+#compareBoard table{border-spacing:0;width:100%;font-size:14px;text-align:right}
+#compareBoard th,#compareBoard td{padding:7px 14px;border-bottom:1px solid var(--hair)}
+#compareBoard tr>:first-child{text-align:left;position:sticky;left:0;background:var(--paper);font-size:13px;color:var(--quiet);font-weight:500;width:182px;min-width:140px}
+#compareBoard tr>:not(:first-child){min-width:192px}
+#compareBoard .chosen{background:#e8ede5}
+#compareBoard .name{display:block;max-width:255px;margin-left:auto;overflow-wrap:anywhere}
+#compareBoard .source{color:var(--quiet);font-size:12px;font-weight:400}
+#compareBoard .unpaired{color:#903b20}
+#compareBoard button{padding:4px 10px;font-size:13px}
+#compareBoard button+button{margin-left:7px}
+#compareBoard .peak{color:var(--green);text-decoration:underline;text-underline-offset:3px;border:0;padding:2px 0;font-size:14px}
+@media(max-width:440px){#compareBoard tr>:first-child{min-width:116px}#compareBoard th,#compareBoard td{padding:7px 9px}}
+#timeRate{font-size:13px;padding:6px}
+.toolbar.timed{display:grid;grid-template-columns:auto auto minmax(40px,1fr) auto}
+#timeRange{width:100%;margin:0}
+.toolbar.timed #progress{width:auto;font-size:13px}
+@media(max-width:440px){.stage button{font-size:12px;padding:6px 7px}.top{gap:5px}.stage .tag{padding-inline:4px}
+ .toolbar.timed{grid-template-columns:auto auto 1fr}.toolbar.timed #timeRange{grid-area:2/1/3/-1}
+ #analysisPanel dt{font-size:12px}#analysisPanel dd{font-size:14px}}
+footer a{color:var(--green);text-underline-offset:3px}#turnBox p{margin-top:4px}
+#bambuPanel{border-block:1px solid var(--hair);margin:12px 0 20px;padding:13px 0;overflow-wrap:anywhere}
+#bambuPanel summary{font-weight:600;font-size:15px}
+#bambuPanel summary small{font-size:12px;font-weight:500;color:var(--quiet);margin-left:10px}
+#bambuPanel .settings{display:grid;grid-template-columns:1fr 1.4fr 1fr auto auto;gap:10px;align-items:end}
+#bambuPanel label{min-width:0}
+#bambuPanel select,#bambuScale,#bambuPanel button{font:inherit;color:var(--ink);height:40px;padding:6px 12px}
+#bambuPanel select,#bambuScale{display:block;width:100%;margin-top:3px}
+#bambuScale{cursor:text;background:#fffefa;border:1px solid #d6d4c9;border-radius:6px}
+#bambuPanel .open{color:#fff}
+#bambuPanel .row{flex-wrap:wrap}
+#bambuPanel .warning,#bambuStatus{color:#903b20}
+#bambuStatus:empty{margin:0}
+#bambuDimensions,#bambuResult{color:var(--green);font-weight:580}
+#bambuResult{border-top:1px solid var(--hair);padding-top:10px}
+@media(max-width:820px){
+ #bambuPanel .settings{grid-template-columns:1fr 1.4fr}
+ #bambuPanel select,#bambuScale{font-size:16px}
+ #bambuConvert{grid-column:1/-1}
+ #bambuPanel .row button{flex:1 1 auto}
+ #bambuPanel button{height:auto;min-height:40px;padding-inline:6px}
+}
+</style>
 <main>
-<nav><svg width="34" height="36" viewBox="0 0 36 38" fill="none" stroke="#ae4d2e" stroke-width="3" stroke-linecap="round"><path d="M11 4H26C32 4 33 11 27 11H9C3 11 2 18 8 18H29C36 18 35 25 29 25H6C1 25 2 33 8 33H26"/></svg><span class="brand">CoilPath</span><span class="ver">/　0.3.1　GRASSHOPPER</span><span class="spacer"></span>
+<nav><svg width="34" height="36" viewBox="0 0 36 38" fill="none" stroke="#ae4d2e" stroke-width="3" stroke-linecap="round"><path d="M11 4H26C32 4 33 11 27 11H9C3 11 2 18 8 18H29C36 18 35 25 29 25H6C1 25 2 33 8 33H26"/></svg><span class="brand">CoilPath</span><span class="ver">/　1.0.0　GRASSHOPPER</span><span class="spacer"></span>
 <button id="lang" data-en="中文">English</button>
 <label class="open"><span data-en="Import files">导入文件</span><input type="file" id="input" multiple accept=".gcode,.txt,.nc,.csv" aria-describedby="guide"></label></nav>
 <header><h1 data-en="Toolpath preview">喷嘴轨迹预览</h1><span class="spacer"></span>
@@ -114,16 +181,21 @@ footer a{color:var(--green);text-underline-offset:3px}#turnBox p{margin-top:4px}
 <div class="grid">
 <div>
 <div class="stage"><canvas id="canvas" tabindex="0" aria-label="三维轨迹"></canvas>
-<svg id="guideLine" aria-hidden="true"></svg><div class="top"><span class="tag" id="file"></span><span class="spacer"></span><button id="toggle"></button></div>
+<canvas id="heatmap" hidden aria-hidden="true"></canvas>
+<svg id="guideLine" aria-hidden="true"></svg><div class="top"><span class="tag" id="file"></span><span class="spacer"></span><button id="analysisMode" aria-controls="analysisPanel" aria-pressed="false" data-en="Analyze path">路径分析</button><button id="toggle"></button></div>
 <div class="bottom"><span data-en="Drag to rotate · Scroll to zoom">拖动旋转 · 滚轮缩放</span><span class="spacer"></span><button id="reset" data-en="Fit view">全貌复位</button></div></div>
-<div class="toolbar"><button id="play"></button><input type="range" id="slide" min="1" value="1" max="1" aria-label="运动进度"><span id="progress"></span></div>
+<div class="toolbar"><button id="play"></button>
+<select id="timeRate" hidden aria-label="回放倍率"><option>1×</option><option>10×</option><option selected>60×</option><option>600×</option><option>1800×</option></select>
+<input type="range" id="slide" min="1" value="1" max="1" aria-label="运动进度">
+<input type="range" id="timeRange" min="0" value="0" max="1" step="any" hidden aria-label="指令用时">
+<span id="progress"></span></div>
 <details id="help"><summary data-en="Opening your own toolpath">如何查看自己的切片结果</summary>
 <p id="guide" data-en="Slice your model in CoilPath.gh first. Import one exported .gcode file and optionally its matching .flow.csv together. For a loaded path, you can also import the CSV alone. Geometry files such as .3dm belong in Rhino.">先在 CoilPath.gh 中切片。选择「导入文件」，可同时选取导出的 .gcode 和匹配的 .flow.csv，也可以先打开运动文件，再单独导入流量表。请在 Rhino 中打开 .3dm 等几何文件。</p>
-<p data-en="Playback follows command order, not elapsed print time. Blue denotes travel. The first path point is the local origin. The preview uses nominal geometry without material deformation, collision or sag simulation.">回放按指令进度显示，不代表实际用时。蓝色为空移，首个路径点为局部零点。模型按名义截面显示，未模拟材料形变、碰撞和下垂。</p></details>
+<p data-en="Preview follows command order. Analyze path plays at commanded feeds, excluding acceleration and equipment delays. Blue denotes travel. The first path point is the local origin. The display does not simulate deformation, collision or sag.">预览按指令进度回放。「路径分析」按指令速度估时，未计加减速和设备延迟。蓝色为空移，首个路径点为局部零点。未模拟材料形变、碰撞和下垂。</p></details>
 </div>
-<aside>
+<aside id="basicPanel">
 <div><div class="kicker" id="kind"></div><h2 id="status"></h2><p id="note"></p><p id="seamWarning" hidden></p></div>
-<dl><div><dt data-en="Slices">截线层数</dt><dd id="n"></dd></div><div><dt data-en="Travels">空移次数</dt><dd id="idle"></dd></div><div><dt data-en="Arc turns">圆弧折返</dt><dd id="count"></dd></div><div><dt data-en="Layer height">层高</dt><dd id="h"></dd></div><div><dt data-en="Width">线宽</dt><dd id="w"></dd></div><div><dt data-en="Path length">行程总长</dt><dd id="distance"></dd></div></dl>
+<dl><div><dt id="sliceLabel">截线层数</dt><dd id="n"></dd></div><div><dt data-en="Travels">空移次数</dt><dd id="idle"></dd></div><div><dt data-en="Arc turns">圆弧折返</dt><dd id="count"></dd></div><div><dt id="heightLabel">层高</dt><dd id="h"></dd></div><div><dt data-en="Width">线宽</dt><dd id="w"></dd></div><div><dt data-en="Path length">行程总长</dt><dd id="distance"></dd></div></dl>
 <div id="turnBox" hidden>
 <div class="row"><h3 data-en="Inspect a turn">折返检查</h3><span class="spacer"></span><span id="arcNo"></span></div>
 <div class="row" id="selectTurn"><button id="prev">←</button><select id="turn"></select><button id="next">→</button><button id="zoom"></button></div>
@@ -136,11 +208,86 @@ footer a{color:var(--green);text-underline-offset:3px}#turnBox p{margin-top:4px}
 <p id="noFlow"></p>
 </div>
 <details id="commandsBox"><summary><span data-en="Motion">运动指令</span>　<span id="layer"></span>　<span id="steps"></span></summary><p id="metadata"></p><pre id="commands"></pre></details>
+</aside>
+<aside id="analysisPanel" hidden>
+  <div class="row"><h2 data-en="Path analysis">路径分析</h2><span class="spacer"></span><button id="exportAnalysis" data-en="Export CSV">导出分析 CSV</button></div>
+  <dl>
+    <div><dt data-en="Print">挤出路径</dt><dd id="heatPrint"></dd></div>
+    <div><dt data-en="Travel">空移</dt><dd id="heatTravel"></dd></div>
+    <div><dt data-en="Time estimate">估计用时</dt><dd id="heatTime"></dd></div>
+    <div><dt data-en="Est. volume">预计挤出量</dt><dd id="heatVolume"></dd></div>
+    <div><dt id="heatLayersLabel">路径层数</dt><dd id="heatLayers"></dd></div>
+    <div><dt data-en="Segments">运动段数</dt><dd id="heatCount"></dd></div>
+  </dl>
+  <p id="heatEstimate" hidden></p>
+  <div class="row">
+    <span id="currentStrategy"></span><span class="spacer"></span>
+    <button id="compareAdd" aria-controls="compareBoard"></button>
+    <button id="compareShow" aria-controls="compareBoard" hidden></button>
+  </div>
+  <div class="block">
+    <div class="row"><label for="heatMetric" data-en="Color by">分析指标</label><select id="heatMetric"></select></div>
+    <div class="heatLegend"><span id="heatMin"></span><span id="heatScale"></span><span id="heatMax"></span></div>
+    <p id="heatLegendNote"></p>
+    <div class="row"><button id="heatLow" data-en="Go to min">定位最小值</button><button id="heatHigh" data-en="Go to max">定位最大值</button>
+      <label><input type="checkbox" id="heatOnly"> <span id="heatOnlyLabel">仅看此层</span></label></div>
+  </div>
+  <div class="row locate">
+    <label><span id="heatGroupLabel">层号 / 圈号</span><input type="number" id="heatLayer" min="1" step="1"></label>
+    <label><span data-en="Segment">全局段号</span><input type="number" id="heatSegment" min="1" step="1"></label>
+    <button id="heatZoom" data-en="Focus">放大该段</button>
+  </div>
+  <p id="heatLayerInfo"></p>
+  <div class="row"><h3 id="heatSegmentInfo"></h3><span class="spacer"></span><strong id="heatValue"></strong></div>
+  <dl id="heatDetails"></dl>
+  <pre id="heatCommand"></pre>
+  <details><summary data-en="Export and use full-path volume">导出与使用全路径挤出量</summary>
+    <p data-en="For ramps, pair the original .flow.csv before exporting the analysis CSV. Match movement_index to the G1 sequence starting at 0. The initial point and travel have zero volume. Sum volume_mm3 and divide by 1,000 for mL.">有斜升段时先配对原始 .flow.csv，再导出分析 CSV。按 movement_index 对照 G1 指令，首点编号为 0。首点与空移的体积为零。累加 volume_mm3 并除以 1000 得到全程毫升数。</p>
+    <p data-en="Paired ramp compensation is already included. Do not add the flow table twice. Rows with missing_ramp_table = 1 use nominal values. Calibrate for your material and machine before converting targets to extrusion commands.">配对后的体积已计入斜升补偿，请勿重复叠加流量表。missing_ramp_table 为 1 的行采用名义值。将目标体积转换为挤出指令前，请先标定材料与设备。</p>
+    <p data-en="Export local layer height, effective area, volume per mm (target_mm3_per_mm) and target flow (target_ml_min). Raw paths use stroke numbers and leave layer metrics blank.">导出局部层高、等效截面、单位长度挤出量（target_mm3_per_mm）和目标体积流量（target_ml_min）。原始路径按笔编号，层间指标和层高留空。</p>
+    <button id="exportExtrusion" data-en="Export full-path volume CSV">导出全路径体积 CSV</button>
+  </details>
+  <details><summary data-en="Reading the estimates">如何理解这些数值</summary>
+    <p data-en="Colors span the current job, not material limits. Gray means no reference. Blue means travel. The marker shows the selected segment. Numbers follow the motion file and refer to layers, turns or raw strokes. The CSV includes the whole job.">颜色范围取自整件路径，不能作为材料限值。灰色代表无参考，蓝色代表空移。光标指示所选路径段。编号按运动文件中的层号、圈号或笔号。CSV 始终导出整件路径。</p>
+    <p data-en="Times assume constant commanded feeds. Volume uses the file's cross-section and paired flow data. Changing Gain in the preview does not change these figures. Geometric comparisons cannot predict material behavior.">用时按指令匀速估算，未计加减速。体积依据导出截面与配对流量表，预览的补偿滑块不影响这里的数值。几何比较无法预测材料行为。</p>
+  </details>
 </aside></div>
-<footer><span><a href="https://github.com/Jitong-LI/CoilPath" target="_blank" rel="noopener noreferrer">CoilPath · Jitong-LI</a> · <a href="https://github.com/Jitong-LI/CoilPath/issues/new/choose" target="_blank" rel="noopener noreferrer" data-en="Feedback">反馈</a> · <a href="https://github.com/Jitong-LI/CoilPath/discussions" target="_blank" rel="noopener noreferrer" data-en="Discussions">讨论</a> · <a href="LICENSE" data-en="Noncommercial use">非商业使用</a> · <a href="mailto:jitong@dotmail.com?subject=CoilPath%20Commercial%20License" data-en="Commercial enquiries">商用联系</a></span><span data-en="Local preview only · No extrusion commands or machine connection">仅本地预览 · 不含挤出指令，不连接设备</span><span>XYZ · mm　/　F · mm/min</span></footer>
+<details id="bambuPanel">
+  <summary><span data-en="After export · Convert for Bambu Lab">导出后 · 拓竹转写</span><small data-en="Optional · H2S / A1">可选 · H2S / A1</small></summary>
+  <p data-en="Use a single continuous path exported from CoilPath. Include its .flow.csv for ramps. Scaling changes the output only. The preview gain slider has no effect on conversion.">仅适用于 CoilPath 导出的单笔连续路径。含斜升段时请一并导入配套的 .flow.csv。缩放只影响转写结果，预览补偿滑块不参与转写。</p>
+  <p class="warning" data-en="Software tested on macOS only. Physical print confirmed for one H2S vase with PLA Basic. Check the selected printer, 0.4 mm nozzle, 1.75 mm filament and Textured PEI Plate. Review the full path in Bambu Studio before printing.">软件仅在 macOS 上验证。实机验证限于 H2S 使用 PLA Basic 打印的斜口花瓶。请核对机型、0.4 mm 喷嘴、1.75 mm 耗材及纹理 PEI 板。打印前请在 Bambu Studio 中检查完整路径。</p>
+  <div class="settings">
+    <label><span data-en="Printer">机型</span><select id="bambuModel"><option>H2S</option><option>A1</option></select></label>
+    <label><span data-en="Bambu filament">拓竹耗材</span><select id="bambuMaterial"><option>PLA Basic</option><option>PLA Lite</option></select></label>
+    <label><span data-en="Scale (%)">等比缩放 (%)</span><input id="bambuScale" type="number" inputmode="decimal" value="100" step="any" aria-describedby="bambuExample bambuDimensions"></label>
+    <button id="bambuFit" data-en="Fit to preset">按预设适配</button>
+    <button class="open" id="bambuConvert" data-en="Check and convert" disabled>检查并转写</button>
+  </div>
+  <p id="bambuTemperature" class="warning" role="status"></p>
+  <p id="bambuExample" data-en="Fit uses the largest scale that keeps all layers at 0.08–0.28 mm and lines at 0.35–0.60 mm. With 4 mm layers and 12 mm lines, this gives 5% (0.20 mm layers, 0.60 mm lines).">按预设适配会选取各层层高均在 0.08–0.28 mm、线宽在 0.35–0.60 mm 内的最大比例。例如原层高 4 mm、线宽 12 mm，适配至 5% 后层高 0.20 mm、线宽 0.60 mm。</p>
+  <p id="bambuDimensions"></p>
+  <p id="bambuStatus" role="alert"></p>
+  <p id="bambuResult" role="status" hidden></p>
+  <div class="row" id="bambuDownloads" hidden>
+    <button class="open" id="bambu3mf" data-en="Download .gcode.3mf" disabled>下载 .gcode.3mf</button>
+    <button id="bambuGcode" data-en="Download .gcode" disabled>下载 .gcode</button>
+  </div>
+</details>
+<section id="compareBoard" hidden aria-labelledby="compareTitle">
+  <div class="row"><h2 id="compareTitle" data-en="Compare toolpaths">方案对比</h2><span class="spacer"></span>
+    <button id="compareBack" data-en="Back to analysis">返回分析</button></div>
+  <p data-en="Import the next export with its matching flow table if available, then add it here. Saved only in this tab until reload.">继续导入下一组运动文件与配套流量表，点击「加入对比」。方案仅保存在当前页面，刷新后清空。</p>
+  <div class="scroller" tabindex="0" role="region" aria-labelledby="compareTitle">
+    <table aria-labelledby="compareTitle"><tbody id="compareRows"></tbody></table>
+  </div>
+  <p data-en="Compare the same geometry under matching conditions. Constant-feed times and geometric estimates cannot identify the best settings on a real machine. Select an angle to locate the sharpest print turn.">请在同一模型、相同工况下对照。匀速用时与几何估算无法判定实机最优方案。点击角度可定位偏转最大的挤出段。</p>
+  <p data-en="Tight seam length comes from SEAM_CHECK on the level pass, within half a layer vertically and one line width laterally. A dash means no recorded check.">平接低间距长度取自 SEAM_CHECK，统计平接圈内高差不足半层且横向偏移小于线宽的路径。未记录检查时用横线表示。</p>
+</section>
+<footer><span><a href="https://github.com/Jitong-LI/CoilPath" target="_blank" rel="noopener noreferrer">CoilPath · Jitong-LI</a> · <a href="https://github.com/Jitong-LI/CoilPath/issues/new/choose" target="_blank" rel="noopener noreferrer" data-en="Feedback">反馈</a> · <a href="https://github.com/Jitong-LI/CoilPath/discussions" target="_blank" rel="noopener noreferrer" data-en="Discussions">讨论</a> · <a href="LICENSE" data-en="Noncommercial use">非商业使用</a> · <a href="mailto:jitong@dotmail.com?subject=CoilPath%20Commercial%20License" data-en="Commercial enquiries">商用联系</a></span><span data-en="Offline · Only converted files include extrusion · No device connection">离线运行 · 仅转写文件含挤出指令 · 不连接设备</span><span>XYZ · mm　/　F · mm/min</span></footer>
 </main>
 <script>
 'use strict';
+__ANALYSIS_UI__
 const samples=__SAMPLES__,sampleFlow=__FLOW__;
 const $=id=>document.getElementById(id), c=$('canvas'), gl=c.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true});
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),norm=a=>Math.hypot(...a),unit=a=>a.map(x=>x/(norm(a)||1));
@@ -202,17 +349,92 @@ const errors={
  limit:['超过 14 万个路径点，仅显示中心线。','More than 140,000 points. Showing the centerline only.']
 };
 function verify(ok,id='point'){if(!ok)throw Error(id)}
+// Compare a checksum of motion records as exported. This detects accidental
+// changes, including changes outside the compensated portion of the wall.
+function motionCRC(rows){
+ const table=new Uint32Array(256);
+ for(let i=0;i<256;i++){
+    let n=i;
+    for(let b=0;b<8;b++)n=(n>>>1)^((n&1)?0xedb88320:0);
+    table[i]=n;
+ }
+ let c=0xffffffff;
+ for(let i=1;i<rows.length;i++){
+   const row=rows[i];
+   for(let j=0;j<row.length;j++){
+     const a=row.charCodeAt(j);verify(a<=127);
+     c=(c>>>8)^table[(c^a)&255];
+   }
+   c=(c>>>8)^table[(c^10)&255];
+ }
+ return ((~c)>>>0).toString(16).toUpperCase().padStart(8,'0');
+}
+function supportedProducerVersion(version){
+ return ['0.1','0.2','0.3','0.3.1','0.4.0','0.5.0','0.6.0','0.7.0','1.0.0'].includes(version);
+}
+// Recompute SEAM_CHECK using each lap's normalised XY arc length. On each
+// interval the relative displacement is affine. Measure the common portion
+// inside the vertical band and the horizontal cylinder in millimetres.
+function verifyLevelLap(pts,start,split,end,h,w,seam){
+ function cum(a,b){
+   const s=new Float64Array(b-a+1);
+   for(let i=a+1;i<=b;i++)s[i-a]=s[i-a-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+   verify(Number.isFinite(s.at(-1))&&s.at(-1)>0);
+   return s;
+ }
+ const a=cum(start,split),b=cum(split,end),loop=b.at(-1);
+ verify(Math.abs(loop-seam.loop)<1e-6+loop*1e-9);
+ function position(offset,s,i,u){
+   const t=Math.max(0,Math.min(1,(u*s.at(-1)-s[i-1])/(s[i]-s[i-1])));
+   return pts[offset+i-1].map((q,k)=>q+t*(pts[offset+i][k]-q));
+ }
+ let i=1,j=1,low=0,u=0;
+ while(i<a.length&&j<b.length){
+   const ua=a[i]/a.at(-1),ub=b[j]/loop,next=Math.min(ua,ub);
+   if(next>u){
+     const difference=t=>sub(position(split,b,j,t),position(start,a,i,t));
+     const d=difference(u),v=sub(difference(next),d);
+     let left=0,right=1;
+     if(Math.abs(v[2])>1e-14){
+       const center=-d[2]/v[2],half=h/(2*Math.abs(v[2]));
+       left=Math.max(left,center-half);right=Math.min(right,center+half);
+     }else if(Math.abs(d[2])>=h/2)right=0;
+     const axis=v[0]*v[0]+v[1]*v[1];
+     if(axis>1e-20){
+       const center=-(d[0]*v[0]+d[1]*v[1])/axis;
+       const x=d[0]+center*v[0],y=d[1]+center*v[1];
+       const half=Math.sqrt(Math.max(0,(w*w-x*x-y*y)/axis));
+       left=Math.max(left,center-half);right=Math.min(right,center+half);
+     }else if(d[0]*d[0]+d[1]*d[1]>=w*w)right=0;
+     low+=Math.max(0,right-left)*(next-u)*loop;
+   }
+   if(ua<=ub)i++;
+   if(ub<=ua)j++;
+   u=next;
+ }
+ verify(Math.abs(low-seam.low)<1e-6+loop*1e-9);
+}
+function sectionArea(w,h,profile){
+ return profile===2?w*h:profile===1?(w-h)*h+Math.PI*h*h/4:Math.PI*w*h/4;
+}
 // Original exports describe nominal slices, not the number of contour runs.
 // A pure N-slice helix has N-1 runs. Multi-stroke jobs can repeat a layer.
 function parse(text){
  const rows=text.trim().split(/\r?\n/);
  const title=rows[0].match(/^; (?:CoilPath|SiltPath) (\d+\.\d+(?:\.\d+)?) \| XYZ MOTION ONLY\b/);
- verify(title,'format');
+ verify(title&&supportedProducerVersion(title[1]),'format');
+ const stamp=rows.findIndex(r=>r.startsWith('; JOB '));
+ const checksum=stamp>=0?rows[stamp].match(/ CRC32=([A-F0-9]{8})$/):null;
+ if(checksum){
+   rows[stamp]=rows[stamp].slice(0,checksum.index);
+   verify(checksum[1]===motionCRC(rows));
+ }else verify(title[1]!=='1.0.0'||rows[0]==='; CoilPath 1.0.0 | XYZ MOTION ONLY | no extrusion or homing | LOCAL RC');
+
  const legacy=/^0\.[123]$/.test(title[1]);
  const end=rows.at(-1).match(/^; END\s*\|\s*strokes=(\d+)$/);
  verify(end);
  let h,w,n,origin,metaGain,area,measured,feed,profile=0,jobId,expectedPoints,expectedRamps;
- let index=1,hasProfile=false;
+ let index=1,hasProfile=false,cap,strategy=null,layerZ=null,custom=null,maxClearance=false,peakZ=0;
  const number=s=>{verify(/^-?\d+(?:\.\d+)?$/.test(s)&&Number.isFinite(+s));return +s};
  for(;index<rows.length-1&&rows[index]!== 'G21';index++){
    const row=rows[index];
@@ -220,13 +442,23 @@ function parse(text){
    let m;
    if((m=row.match(/^; H=(\S+) W=(\S+) slices=(\d+) \| mm$/))){
      verify(h===undefined);[h,w,n]=m.slice(1).map(number);
+   }else if((m=row.match(/^; CUSTOM (LAYERS|RAW)$/))){
+     verify(h!==undefined&&!custom&&!strategy&&area===undefined);
+     custom=m[1];
+     if(custom==='RAW' && rows[index+1]==='; CLEARANCE MAX_Z'){maxClearance=true;++index}
+   }else if((m=row.match(/^; STRATEGY ADAPTIVE=([01]) EASE=([01])$/))){
+     verify(!strategy&&h!==undefined&&area===undefined&&(m[1]==='1'||m[2]==='1'));
+     strategy={adaptive:m[1]==='1',ease:m[2]==='1'};
+     const schedule=rows[++index];
+     verify(schedule?.startsWith('; LAYER_Z '));
+     layerZ=schedule.slice('; LAYER_Z '.length).split(' ').map(number);
+     verify(layerZ.length===n&&layerZ[0]===0&&Math.abs(layerZ.at(-1)-(n-1)*h)<.0001);
    }else if((m=row.match(/^; PROFILE ([12])$/))){
      verify(!hasProfile);profile=+m[1];hasProfile=true;
    }else if((m=row.match(/^; ORIGIN_MM X=(\S+) Y=(\S+) Z=(\S+)$/))){
      verify(!origin);origin=m.slice(1).map(number);
    }else if((m=row.match(/^; FLOW EFFECTIVE_MM2=(\S+) MEASURED_MM2=(\S+) GAIN=(\S+) MAX_ML_MIN=(\S+) FEED_MM_MIN=(\S+)$/))){
      verify(area===undefined);
-     let cap;
      [area,measured,metaGain,cap,feed]=m.slice(1).map(number);
      verify(area>0&&measured>=0&&metaGain>=0&&metaGain<=1&&cap>=0&&feed>0);
    }else if((m=row.match(/^; JOB (\d{32}) POINTS=(\d+) RAMPS=(\d+)$/))){
@@ -236,17 +468,60 @@ function parse(text){
  verify(legacy||jobId);
  verify(title[1]==='0.1'||title[1]==='0.2'||(origin&&area>0));
  verify(h>0&&w>0&&n>0&&Number.isSafeInteger(n)&&Number.isFinite(h*n+w)&&(profile!==1||w>=h));
+ const adaptive=!!strategy?.adaptive,easeSeam=!!strategy?.ease,raw=custom==='RAW';
+ if(custom)verify(!adaptive&&(!raw||!strategy)&&n<=rows.length);
+ const height=k=>layerZ?layerZ[k]:k*h;
+ const spirals=[],layerHeights=[];
+ // A 0.5 helix without STRATEGY must be linear. This also catches an
+ // eased job with both optional header lines accidentally deleted.
+ const checkSpiral=strategy||!/^0\.[1-4](?:\.|$)/.test(title[1]);
+ // The same section and peak-flow rules apply to fixed-pitch surface
+ // jobs. Legacy files before 0.3 carry no FLOW line or measured section.
+ if(area!==undefined){
+   verify((legacy||jobId)&&area>0);
+   let peak=h;
+   for(let k=1;layerZ&&k<n;k++){
+     const pitch=height(k)-height(k-1);
+     verify(pitch>0&&pitch>=.75*h-1e-7&&pitch<=1.25*h+1e-7);
+     if(!adaptive||k===1)verify(Math.abs(pitch-h)<1e-7);
+     peak=Math.max(peak,pitch);
+   }
+   verify(profile!==1||peak<=w+1e-7);
+   const shape=sectionArea(w,h,profile),expected=measured||shape;
+   verify(Number.isFinite(shape)&&shape>0&&Math.abs(area-expected)<1e-6+expected*1e-7);
+   const maxFlow=feed*area/1000*(sectionArea(w,peak,profile)/shape);
+   verify(Number.isFinite(maxFlow)&&(!cap||maxFlow<=cap+1e-6+cap*1e-7));
+ }
  verify(rows[index++]==='G21'&&rows[index++]==='G90'&&rows[index++]==='; START');
  const pts=[],jump=[],cmd=[],layer=[],kinds=new Set(),lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
- const turns=new Map(),arcs=[],seams=[];
+ const turns=new Map(),arcs=[],seams=[],moves=[];
  let z=1,tr=false,dist=0,idles=0,pass,previous,paths=0,ramps=0;
  const atZ=(p,height)=>Math.abs(p[2]-height)<.0002;
+ // Every travel, including transfers between independent surface pieces,
+ // lifts vertically, traverses at clearance and descends. The exporter
+ // omits zero-length legs. A rising target may need only the lift itself.
+ function checkTravel(start){
+   const a=pts[start],b=pts.at(-1),up=Math.max(b[2],(maxClearance&&(a[0]!==b[0]||a[1]!==b[1])?peakZ:a[2])+h);
+   const route=[[a[0],a[1],up]];
+   // At a shared endpoint Rhino requires one extra point on the lift.
+   if(norm(sub(a,b))<.00001&&(raw||pts.length-start===4))route.unshift([a[0],a[1],(a[2]+up)/2]);
+   if(a[0]!==b[0]||a[1]!==b[1])route.push([b[0],b[1],up]);
+   if(up-b[2]>=.00001)route.push(b);
+   verify(pts.length===start+1+route.length);
+   route.forEach((p,k)=>verify(norm(sub(pts[start+1+k],p))<.0002));
+ }
  function finish(){
    if(!pass)return;
    verify(!tr&&pts.length>pass.start+1);
-   const destination=(z-1+(pass.kind==='SPIRAL'))*h;
-   verify(atZ(pts.at(-1),destination));
+   const destination=height(z-1+(pass.kind==='SPIRAL'));
+   if(!raw)verify(atZ(pts.at(-1),destination));
+   if(pass.kind==='SPIRAL'&&checkSpiral)spirals.push([pass.start,pts.length-1]);
    if(pass.kind==='CLOSED')verify(norm(sub(pts[pass.start],pts.at(-1)))<.0001);
+   if(pass.kind==='CLOSED'&&previous?.kind==='SPIRAL'){
+     verify(legacy||pass.seam);
+     if(pass.seam)verifyLevelLap(pts,previous.start,pass.start,pts.length-1,h,w,seams.at(-1));
+   }
+   if(raw)for(let i=pass.start;i<pts.length;i++)peakZ=Math.max(peakZ,pts[i][2]);
    previous=pass;
  }
  for(;index<rows.length-1;index++){
@@ -254,12 +529,20 @@ function parse(text){
    if(!row)continue;
    if(row.startsWith('; LAYER ')){
      finish();
-     const m=row.match(/^; LAYER (\d+)\s+(SPIRAL|OPEN|CLOSED)\s+PATH (\d+)$/);
+     const m=row.match(/^; LAYER (\d+)\s+(SPIRAL|OPEN|CLOSED|RAW)\s+PATH (\d+)$/);
      verify(m&&pts.length&&+m[3]===paths+1);
      const kind=m[2],num=+m[1];
+     verify((kind==='RAW')===raw);
+     if(custom)verify(num===paths+1);
      verify(num<=n&&(!paths?num===1:num===z||num===z+1));
      if(kind==='SPIRAL')verify(num<n&&(!previous||previous.kind==='SPIRAL'&&num===z+1));
      if(previous?.kind==='SPIRAL')verify(num===z+1&&kind!=='OPEN');
+     if(strategy){
+       verify(num===paths+1);
+       if(kind==='CLOSED')verify(previous?.kind==='SPIRAL'&&num<n);
+       if(kind==='OPEN')verify(previous?.kind==='OPEN'||previous?.seam);
+     }
+     if(!raw)layerHeights[num-1]=adaptive&&kind==='SPIRAL'?height(num)-height(num-1):h;
      z=num;paths++;kinds.add(kind);
      pass={layer:z,kind,start:pts.length-1,linked:false};
      continue;
@@ -272,16 +555,18 @@ function parse(text){
      continue;
    }
    if(row==='; RESUME'){
-     verify(tr&&pts.length>pass.start+1&&atZ(pts.at(-1),(z-1)*h));
+     verify(tr&&pts.length>pass.start+1);
+     checkTravel(pass.start);
+     if(!raw)verify(atZ(pts.at(-1),height(z-1)));
      pass.start=pts.length-1;tr=false;continue;
    }
    if(row.startsWith(';')){
      verify(previous&&pass.start===pts.length-1&&!pass.linked&&pass.kind!=='SPIRAL'&&previous.kind!=='SPIRAL');
      pass.linked=true;
      if(/^; TRAVEL(?: \| .*)?$/.test(row)){tr=true;idles++;continue}
-     verify(z===previous.layer+1);
-     if(row==='; JOIN'){pass.start++;continue}
-     verify(previous.kind==='OPEN'&&pass.kind==='OPEN');
+     verify(!raw&&z===previous.layer+1);
+     if(row==='; JOIN'){pass.direct=true;pass.start++;continue}
+     verify(!custom&&previous.kind==='OPEN'&&pass.kind==='OPEN');
      const turn=row.match(/^; TURN R=(\S+) STEPS=(\d+)$/);
      const rim=(turn?rows[++index]:row)?.match(/^; RIM (\d+)$/);
      verify(rim&&+rim[1]>0&&+rim[1]<=rows.length);
@@ -289,6 +574,7 @@ function parse(text){
      if(turn){
        const r=number(turn[1]),steps=+turn[2],start=pass.start;
        verify(r>0&&2*r<h&&steps>1&&steps<total);
+       pass.arcEnd=start+steps;
        turns.set(start,steps);
        arcs.push({start,steps,r,layer:z,end:start+total,lower:previous.start});
        ramps+=total-steps;
@@ -306,21 +592,56 @@ function parse(text){
      verify(pass&&(!previous||previous.kind==='SPIRAL'||pass.linked));
      const prev=pts.at(-1),ds=norm(sub(a,prev));
      verify(ds>0);dist+=ds;
+     // Legacy exporters could use distinct positioning and travel feeds.
+     if(tr&&!legacy)verify(f===Number(cmd[0].split(' F')[1]));
+     if(pass.direct&&pts.length===pass.start){
+       verify(Math.hypot(a[0]-prev[0],a[1]-prev[1])<=w*.5+1e-6);
+       verify(Math.abs(a[2]-prev[2]-h)<.0002);
+     }
      if(!tr){
        if(feed!==undefined)verify(f===feed);
-       verify(a[2]>=prev[2]);
-       if(pass.kind!=='SPIRAL'&&pts.length>=pass.start)verify(atZ(a,(z-1)*h));
+       if(!raw){
+         verify(a[2]>=prev[2]);
+         if(pass.kind!=='SPIRAL'&&pts.length>=pass.start)verify(atZ(a,height(z-1)));
+       }
      }
    }
    a.forEach((x,i)=>{lo[i]=Math.min(lo[i],x);hi[i]=Math.max(hi[i],x)});
+   // Record the meaning of each incoming move while its markers are available.
+   // Plain RIM links have no ramp table and count as direct joins.
+   const i=pts.length;
+   moves.push(!i?'position':tr?'travel':i>pass.start?pass.kind.toLowerCase():
+     !pass.arcEnd?'join':i<=pass.arcEnd?'arc':'ramp');
    pts.push(a);jump.push(tr);cmd.push(row);layer.push(z);
  }
  finish();
  verify(pts.length>=2,'count');
  verify(paths>0&&z+(pass.kind==='SPIRAL')===n&&idles+1===+end[1]&&dist>0&&Number.isFinite(dist));
  if(jobId)verify(expectedPoints===pts.length&&expectedRamps===ramps);
+ if(raw)verify(idles===n-1&&paths===n);
+ const rings=spirals.length+1;
+ if(strategy){
+   verify(!adaptive||rings>=8);
+   verify(!easeSeam||rings>=5&&rings<n);
+   verify(rings===n||seams.length===1&&seams[0].layer===rings);
+   // The last four complete laps and the entire open rim stay at H.
+   for(let k=rings-5;k<n-1;k++)verify(Math.abs(height(k+1)-height(k)-h)<1e-7);
+ }
+ if(checkSpiral){
+   // Validate intermediate points too. A changed easing flag leaves the
+   // same lap endpoints and would pass a boundary-only height check.
+   for(const [k,[start,end]] of spirals.entries()){
+     const blend=easeSeam?Math.max(0,(k-rings+5)/3):0;
+     const pitch=height(k+1)-height(k);
+     for(let i=start+1;i<=end;i++){
+       const t=(i-start)/(end-start),u=t+blend*(t**4-t);
+       verify(atZ(pts[i],height(k)+pitch*u));
+     }
+   }
+ }
  const kind=kinds.size>1?'MIXED':[...kinds][0];
- return {pts,jump,cmd,layer,idles,kind,dist,turns,arcs,seams,profile,h,w,n,origin,metaGain,area,measured,jobId,ramps,
+ return {pts,jump,cmd,layer,moves,idles,kind,dist,turns,arcs,seams,profile,h,w,n,origin,metaGain,area,measured,jobId,ramps,
+   strategy,adaptive,easeSeam,layerZ,layerHeights:raw?null:layerHeights,cap,feed,custom,raw,maxClearance,
    mid:lo.map((x,i)=>(x+hi[i])/2),span:sub(hi,lo)};
 }
 // Independently verify offsets and cross-section overlap against the polyline.
@@ -359,7 +680,9 @@ function readFlow(text,j){
  check(keys.length===required.length+Number(!!j.jobId)&&(idCol>=0)===!!j.jobId);
  const close=(a,b)=>Math.abs(a-b)<1e-6+Math.abs(b)*1e-8;
  const {h,w,profile}=j;
- const area0=profile===2?w*h:profile===1?(w-h)*h+Math.PI*h*h/4:Math.PI*w*h/4;
+ // CSV rows only describe the sloping return between two open passes.
+ // Both retain H even in an adaptive schedule.
+ const area0=sectionArea(w,h,profile);
  let cursor=0,expectedGain=j.metaGain,expectedArea=j.area,expectedMeasured=j.measured;
  const table=j.arcs.map(a=>{
    const parts=[];
@@ -385,7 +708,7 @@ function readFlow(text,j){
      check(k===expectedGain&&area===expectedArea&&measured===expectedMeasured);
      if(parts.length)check(gain===k&&q===base);
      gain=k;base=q;L+=length;
-     parts.push({ds,s,overlap});
+     parts.push({ds,s,overlap,volume,area,targetPerMM:per,flow:target});
    }
    return parts.length?{parts,L,gain,base}:null;
  });
@@ -396,7 +719,7 @@ function geometry(){
  if(!gl)return;
  const {pts,jump,w,h,profile}=job, N=pts.length;
  const capsule=profile===1 && w>h, rings=profile===2?16:capsule?14:12;
- const section=Array.from({length:rings},(_,j)=>{
+ const makeSection=h=>Array.from({length:rings},(_,j)=>{
    let x=Math.cos(j*Math.PI*2/rings), y=Math.sin(j*Math.PI*2/rings);
    if(capsule){
      const sign=j<7?1:-1, a=Math.PI*((j%7)/6-.5);
@@ -415,15 +738,23 @@ function geometry(){
  const v=new Float32Array((N+(job.mesh?(N-1)*stride:0))*6);
  let ptr=0;
  for(const a of pts){v.set(a,ptr);v[ptr+4]=1;ptr+=6}
- let prev, arc, previousSide;
+ let prev, arc, previousSide, previousUp;
+ let section=makeSection(h),sectionH=h;
  const turnEnds=new Map(job.arcs.map(a=>[a.start,a.end]));
  const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const sideAt=i=>{const t=sub(pts[i+1],pts[i]);return unit([-t[1],t[0],0])};
  if(job.mesh)for(let i=0;i<N;i++){
+  // Keep a single continuous ring at each lap boundary. The incoming
+  // segment owns that ring. The next one takes the new local thickness.
+  const localH=job.layerHeights?.[job.layer[i]-1]??h;
+  if(localH!==sectionH){sectionH=localH;section=makeSection(localH)}
   const p=pts[i],a=(i&&!jump[i])?pts[i-1]:p,b=i+1<N&&!jump[i+1]?pts[i+1]:p;
   let t=unit(sub(b,a));
+  // A raw curve may return exactly along its previous edge. Use a local
+  // direction when the centred chord vanishes; never edit the input points.
+  if(job.raw&&!norm(t))t=b===p?unit(sub(p,a)):unit(sub(b,p));
   const steps=job.turns?.get(i);
-  if(jump[i]){arc=undefined;previousSide=undefined}
+  if(jump[i]){arc=undefined;previousSide=previousUp=undefined}
   if(steps>1 && i+steps<N){
     let a=sideAt(i),b=sideAt(i+steps-1);
     if(previousSide && dot3(a,previousSide)<0)a=a.map(x=>-x);
@@ -436,7 +767,10 @@ function geometry(){
   let bend,shrink=0;
   // The trimmed incoming chord and the first outgoing step can be very
   // short. Use the same bound at their opposite ends as well.
-  if((arc && i<=arc.end+1) || job.turns.has(i+1)){
+  // A direct vertical fold needs a bisector at both junctions even
+  // without a fitted arc. Otherwise its opposite sides cross in mid-air.
+  const direct=job.moves[i]==='join'||job.moves[i+1]==='join';
+  if(job.raw || direct || (arc && i<=arc.end+1) || job.turns.has(i+1)){
     const u=sub(p,a),v=sub(b,p),span=Math.min(norm(u),norm(v));
     if(span>0){
       const lo=unit(u),hi=unit(v),bisector=lo.map((x,k)=>x+hi[k]);
@@ -450,12 +784,19 @@ function geometry(){
   }
   if(bend)side=unit(side.map((x,k)=>x-t[k]*dot3(t,side)));
   if(norm(side)<.1)side=previousSide||[0,1,0];
-  if(arc && previousSide && dot3(side,previousSide)<0)side=side.map(x=>-x);
-  previousSide=side;
-  const up=unit([t[1]*side[2]-t[2]*side[1],t[2]*side[0]-t[0]*side[2],t[0]*side[1]-t[1]*side[0]]);
+  let up=unit([t[1]*side[2]-t[2]*side[1],t[2]*side[0]-t[0]*side[2],t[0]*side[1]-t[1]*side[0]]);
+  // Carry the closer complete frame through a vertical fold. Judging the
+  // side alone would invert top and bottom on an acute planar corner.
+  if(previousSide){
+    const sameSide=dot3(side,previousSide),sameUp=dot3(up,previousUp);
+    const score=sameSide+sameUp;
+    const flip=arc&&i<=arc.end+1?sameSide<0:score<-1e-8||Math.abs(score)<=1e-8&&sameUp<0;
+    if(flip){side=side.map(x=>-x);up=up.map(x=>-x)}
+  }
+  previousSide=side;previousUp=up;
   if(bend){
     const x=Math.abs(dot3(side,bend)),y=Math.abs(dot3(up,bend));
-    const reach=.5*(capsule?(w-h)*x+h*Math.hypot(x,y):profile===2?w*x+h*y:Math.hypot(w*x,h*y));
+    const reach=.5*(capsule?(w-localH)*x+localH*Math.hypot(x,y):profile===2?w*x+localH*y:Math.hypot(w*x,localH*y));
     shrink=reach>shrink?(1-shrink/reach)/dot3(bend,bend):0;
   }
   const ring=[];
@@ -487,7 +828,7 @@ function paint(){
  if(!job)return;
  const N=job.pts.length,k=+$('slide').value;
  $('progress').textContent=(100*k/N).toFixed(1)+' %';
- $('layer').textContent=(job.kind==='SPIRAL'?t('第 '+job.layer[k-1]+' 圈','Turn '+job.layer[k-1]):t('第 '+job.layer[k-1]+' 层','Layer '+job.layer[k-1]));
+ $('layer').textContent=job.raw?t('第 '+job.layer[k-1]+' 笔','Stroke '+job.layer[k-1]):(job.kind==='SPIRAL'?t('第 '+job.layer[k-1]+' 圈','Turn '+job.layer[k-1]):t('第 '+job.layer[k-1]+' 层','Layer '+job.layer[k-1]));
  $('commands').textContent=job.cmd.slice(Math.max(0,k-3),k).join('\n');
  const W=c.clientWidth,H=c.clientHeight,dpr=Math.min(2.5,Math.max(2,devicePixelRatio||1));
  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
@@ -498,6 +839,10 @@ function paint(){
  // Project the selected arc and ramp with the very same camera as the sweep.
  const guides=$('guideLine');
  guides.replaceChildren();
+ if(analysisUI.visible){
+   analysisUI.draw({W,H,dpr,scale,sx,sy,tx,ty,tz});
+   return;
+ }
  if(inspecting){
    const a=job.arcs[arcIndex];
    const points=job.pts.slice(a.start,a.end+1).map(p=>{
@@ -590,16 +935,19 @@ function labels(){
  $('metadata').textContent=info.join(' · ');
  $('metadata').hidden=!info.length;
  const kind={SPIRAL:t('连续螺旋','Spiral'),OPEN:t('开路轮廓','Open contours'),CLOSED:t('闭路轮廓','Closed contours'),MIXED:t('混合轮廓','Mixed contours')};
- $('kind').textContent=(kind[j.kind]||t('路径','Path'))+'　/　'+[t('椭圆','Ellipse'),t('圆端矩形','Round ends'),t('矩形','Rectangle')][j.profile];
+ $('sliceLabel').textContent=j.raw?t('路径笔数','Strokes'):t('截线层数','Slices');
+ $('heightLabel').textContent=j.raw?t('截面高度','Bead height'):t('层高','Layer height');
+ const mode=j.raw?t('原始路径','Raw paths'):j.custom?t('自定义分层','Custom layers')+' · '+kind[j.kind]:kind[j.kind];
+ $('kind').textContent=(mode||t('路径','Path'))+'　/　'+[t('椭圆','Ellipse'),t('圆端矩形','Round ends'),t('矩形','Rectangle')][j.profile];
  $('status').textContent=j.idles?t('分为 '+(j.idles+1)+' 笔',(j.idles+1)+' strokes'):j.kind==='SPIRAL'?t('一笔绕行 '+j.layer.at(-1)+' 圈',j.layer.at(-1)+' continuous revolutions'):t('一笔连续走完','One continuous stroke');
- $('note').textContent=j.idles?t('蓝色线段表示分笔间的空移。','Blue lines indicate travel between strokes.'):j.index===3?t('下部螺旋上升，沿斜口圆弧折返。选择层号可放大换层位置。','The spiral leads into alternating rim passes. Choose a layer to inspect its turn.'):j.kind==='SPIRAL'?t('拖动模型，观察内外壁的连续层纹。','Rotate to follow the spiral around both sides.'):j.kind==='OPEN'?t('沿开路轮廓逐层行进。','Follow the open passes layer by layer.'):j.kind==='MIXED'?t('回放可查看闭环与开路之间的过渡。','Replay the transition between closed and open paths.'):t('沿各层轮廓行进，在接缝处换层。','Contours connect at the seam.');
+ $('note').textContent=j.raw&&j.idles&&!j.maxClearance?t('旧式空移，可能穿过已有路径。请重新生成。','Legacy travel may cross prior strokes. Regenerate the job.'):j.raw?t('保留输入顺序、方向和高度。蓝色为空移。截面高度用于预览和体积估算，笔号只标识输入路径。','Order, direction and Z follow the input. Blue marks travel. Bead height sets preview and volume. Each stroke is a separate input path.'):j.idles?t('蓝色线段表示分笔间的空移。','Blue lines indicate travel between strokes.'):j.index===3?t('下部螺旋上升，沿斜口圆弧折返。选择层号可放大换层位置。','The spiral leads into alternating rim passes. Choose a layer to inspect its turn.'):j.kind==='SPIRAL'?t('拖动模型，观察内外壁的连续层纹。','Rotate to follow the spiral around both sides.'):j.kind==='OPEN'?t('沿开路轮廓逐层行进。','Follow the open passes layer by layer.'):j.kind==='MIXED'?t('回放可查看闭环与开路之间的过渡。','Replay the transition between closed and open paths.'):t('沿各层轮廓行进，在接缝处换层。','Contours connect at the seam.');
  for(const [id,value,suffix] of [['n',j.n,''],['idle',j.idles,''],['count',j.arcs.length,''],['h',j.h,'mm'],['w',j.w,'mm'],['distance',(j.dist/1000).toFixed(2),'m']]){
    $(id).textContent=value;
    if(suffix){const s=document.createElement('small');s.textContent=suffix;$(id).append(s)}
  }
  $('steps').textContent=j.pts.length.toLocaleString()+t(' 条',' moves');
  names.forEach((id,i)=>{$(id).classList.toggle('active',j.index===i);$(id).setAttribute('aria-pressed',j.index===i)});
- showWarning();buttons();turnInfo();
+ showWarning();buttons();turnInfo();analysisUI.labels();bambuUI.labels();
 }
 function turnInfo(){
  const a=job.arcs[arcIndex];
@@ -651,7 +999,10 @@ function inspect(){
  $('slide').value=job.pts.length;buttons();paint();
 }
 function pause(){active=false;cancelAnimationFrame(raf);buttons()}
-function load(text,which,file,flow){
+let importRevision=0;
+function load(text,which,file,flow,revision){
+ if(revision===undefined)++importRevision;
+ bambuUI.source('loading');
  const j=parse(text);
  if(flow!==undefined)j.table=readFlow(flow,j);
  pause();j.index=which;j.file=file;job=j;problem='';
@@ -661,25 +1012,31 @@ function load(text,which,file,flow){
  j.arcs.forEach((a,i)=>$('turn').append(new Option((a.layer-1)+' → '+a.layer,i)));
  $('gain').value=j.table?.[arcIndex]?.gain??0;
  geometry();line=!!gl&&!j.mesh;$('toggle').disabled=!!line;
- labels();reset();
+ analysisUI.changedJob(false,text,flow);
+ labels();reset();bambuUI.source('ready',true);
 }
 names.forEach((id,i)=>$(id).onclick=()=>load(samples[i],i,'',i===3?sampleFlow:undefined));
 $('input').onchange=async e=>{
  const files=Array.from(e.target.files);
  if(!files.length)return;
  const path=files.filter(f=>!f.name.toLowerCase().endsWith('.csv')),csv=files.filter(f=>!path.includes(f));
- const before=job;
+ const revision=++importRevision;
+ bambuUI.source('loading');
  try{
    verify(csv.length<=1&&path.length<=1,'select');
    verify(files.every(f=>f.size<=80e6),'size');
    const [motion,flow]=await Promise.all([path[0]?.text(),csv[0]?.text()]);
-   if(before!==job)return;
-   if(path.length)load(motion,4,path[0].name,flow);
+   if(revision!==importRevision)return;
+   if(path.length)load(motion,4,path[0].name,flow,revision);
    else{
      job.table=readFlow(flow,job);problem='';showWarning();
-     $('gain').value=job.table[arcIndex]?.gain??0;turnInfo();
+     $('gain').value=job.table[arcIndex]?.gain??0;turnInfo();analysisUI.changedJob(true,null,flow);
+     bambuUI.source('ready');
    }
- }catch(err){problem=err.message;showWarning()}
+ }catch(err){
+   if(revision!==importRevision)return;
+   problem=err.message;showWarning();bambuUI.source('failed');
+ }
  e.target.value='';
 };
 $('lang').onclick=()=>{en=!en;labels();paint()};
@@ -694,12 +1051,19 @@ $('restore').onclick=()=>{$('gain').value=job.table[arcIndex].gain;chart()};
 let startAt,raf;
 function frame(now){
  if(!active)return;
+ if(analysisUI.visible){
+   if(analysisUI.tick(now))raf=requestAnimationFrame(frame);else pause();
+   return;
+ }
  const target=Math.min(1,(now-startAt)/18000);
  $('slide').value=Math.max(1,Math.round(target*job.pts.length));paint();
  if(target>=1)pause();else raf=requestAnimationFrame(frame);
 }
 $('play').onclick=()=>{
  if(active){pause();return}
+ if(analysisUI.visible){
+   analysisUI.start();active=true;buttons();raf=requestAnimationFrame(frame);return;
+ }
  if(inspecting)reset();
  const ratio=+$('slide').value/job.pts.length;
  startAt=performance.now()-(ratio===1?0:ratio*18000);
@@ -715,6 +1079,12 @@ c.onkeydown=e=>{
  tilt=Math.min(1.54,Math.max(-1.54,tilt+(e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0)));
  zoom=Math.max(.3,Math.min(100,zoom*(e.key==='+'?1.2:e.key==='-'?1/1.2:1)));paint();
 };
+__BAMBU_UI__
 window.onresize=paint;
-try{init();load(samples[3],3,'',sampleFlow)}catch(e){problem=e.message;showWarning()}
+analysisUI.bind();
+try{init();load(samples[3],3,'',sampleFlow)}catch(e){problem=e.message;showWarning();bambuUI.source('failed')}
+if(location.hash==='#bambuPanel'){
+ $('bambuPanel').open=true;
+ $('bambuPanel').scrollIntoView({block:'nearest'});
+}
 </script></html>

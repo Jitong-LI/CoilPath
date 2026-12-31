@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoilPath · 材料标定</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f8f7f2;--ink:#253633;--muted:#53665f;--hair:#d6ddd6;--green:#174f43;--clay:#a04426}
+body{margin:0 auto;max-width:1240px;padding:0 4%;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:17px 0;border-bottom:1px solid var(--hair)}
+header strong{font-size:24px;letter-spacing:-.8px}
+header small,.push{margin-right:auto}
+header small{font-size:13px;color:var(--muted)}
+footer{padding:18px 0 28px;border-top:1px solid var(--hair);font-size:13px;color:var(--muted)}
+main{margin:30px 0}h1,h2,h3,p,dl{margin:0}h1{font-size:clamp(29px,3.4vw,42px);letter-spacing:-1px;line-height:1.22}
+h2{font-size:20px;letter-spacing:-.35px}
+h2 b{display:inline-block;margin-right:10px;color:var(--clay);font:600 15px ui-monospace,monospace}
+p{color:var(--muted)}p,.note{margin-top:6px}
+section{border-top:2px solid #b4603b;padding-top:14px;margin-top:24px;min-width:0}
+button,.upload{position:relative;display:inline-block;font:inherit;font-size:14px;cursor:pointer;border-radius:7px;padding:6px 13px;border:1px solid #b9c5be;background:transparent;color:inherit}
+button:hover,.upload:hover{background:#e6ede5}
+.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#246b57}
+button:disabled{cursor:default;opacity:.5}
+input,select{background:#fffefa;border:1px solid #c6cec6;border-radius:6px;min-width:0;max-width:100%;width:100%;font:inherit;color:var(--ink);padding:6px 8px}
+button:focus-visible,.upload:focus-within,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+label{display:grid;gap:4px;color:var(--muted);font-size:13px}
+label input,label select{font-size:15px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.note,details{font-size:13px;color:var(--muted)}
+details{margin-top:10px}summary{color:var(--green);cursor:pointer}
+code{overflow-wrap:anywhere}
+#origin,#reportOrigin{font-weight:580;color:var(--green);padding:4px 10px;font-size:13px;background:#e6ede5;border-radius:5px}
+body.demo #origin,body.demo #reportOrigin{color:#863317;background:#f4e0d3}
+#controls{margin:14px 0;align-items:end}
+#controls label:first-child{flex:1;min-width:175px}#controls label:nth-child(2){width:125px}
+.scroll{overflow:auto;max-height:345px;margin:12px 0;border-block:1px solid var(--hair)}
+table{width:100%;border-spacing:0;text-align:right;font-size:14px}
+th,td{padding:5px 8px}th{position:sticky;top:0;background:#edeee7;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap}
+td input{min-width:74px;text-align:right}
+td:first-child{color:var(--muted);font-size:13px}
+td:nth-last-child(2),td:nth-last-child(3){min-width:104px;white-space:nowrap}
+td:last-child button{padding:3px 10px}
+tbody tr+tr td{border-top:1px solid #e3e5de}
+tr[aria-invalid=true] input{border-color:var(--clay)}
+.error:not(:empty){background:#f6e6db;color:#8d3219;padding:8px 12px;border-radius:7px;font-size:14px}
+.note:empty,.error:empty,[hidden]{display:none!important}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.4%}
+#graph{width:100%;display:block;margin-top:12px;border-radius:10px;background:#eeeee6}
+#formula{font-size:20px;margin-top:11px;display:block;color:var(--green);overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:12px}
+dt{font-size:13px;color:var(--muted)}dd{font-size:17px;font-weight:550;margin:1px 0 0;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:12px}
+.wide{grid-column:1/-1}.check{display:flex;align-items:center;gap:7px;font-size:14px}.check input{width:auto;accent-color:var(--green)}
+.estimate{padding:13px 16px;background:#efede3;border-radius:10px;margin-top:14px}
+.estimate dl{margin:0}.estimate .line{border-top:1px solid #d5d7ce;margin-top:12px;padding-top:10px}
+#setting{color:var(--green);font-size:21px;font-weight:650;overflow-wrap:anywhere}
+#fitNote,#boundNote{color:var(--clay)}
+#reportBar{border-top:1px solid var(--hair);padding-top:15px;margin-top:22px}
+@media(max-width:800px){.cols{display:block}body{padding:0 17px}main{margin:20px 0}header{gap:8px}header small{font-size:12px}section{margin-top:19px}.line{gap:8px}th,td{padding:5px}header strong{font-size:21px}}
+@media(max-width:420px){header small{font-size:11px}button,.upload{font-size:13px;padding:6px 9px}#controls label:nth-child(2){width:88px}dd{font-size:15px}}
+</style>
+<header><strong>CoilPath</strong><small>1.0.0　/　<span data-en="Materials">材料标定</span></small><button id="lang">English</button></header>
+<main>
+<div class="line"><h1 class="push" data-en="Calibrate flow for a single wall">标定流量，试算单壁</h1><span id="origin"></span></div>
+<p data-en="Keep the material batch, nozzle and operating conditions fixed. Record at least three supply settings after flow stabilizes. This page runs locally. Export your records before reloading.">保持材料批次、喷嘴和工况一致。流量稳定后，记录至少三个供料档位。数据只在当前页面处理，刷新前请导出记录。</p>
+<section>
+<div class="line"><h2 class="push"><b>01</b><span data-en="Measure output">记录挤出量</span></h2>
+<button id="new" data-en="New measurements">新建实测</button>
+<button id="demo" data-en="Try synthetic data">试用合成数据</button>
+<button id="template" data-en="CSV template">CSV 模板</button>
+<label class="upload primary"><span data-en="Import CSV">导入 CSV</span><input id="file" type="file" accept=".csv,text/csv"></label></div>
+<p id="fileError" class="error" role="alert"></p>
+<div id="controls" class="line">
+  <label><span data-en="Batch ID · identify material and setup">批次标识 · 区分材料与工况</span><input id="batch" type="text" maxlength="64" placeholder="Batch-01"></label>
+  <label><span data-en="Supply unit">供料单位</span><select id="unit"><option>rpm</option><option>mm/min</option><option>%</option></select></label>
+  <button id="undo" hidden data-en="Restore previous data">恢复上组数据</button>
+</div>
+<p class="note" id="method" data-en="Enter seconds and either volume or net mass with density for each row. Leave unused cells blank. Repeat settings to record multiple trials.">逐行填写秒数和体积，也可用净质量与密度换算体积。未用的项请留空。同一档位可重复测量。</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="method"><table>
+<thead><tr><th>#</th><th id="settingCol"></th><th data-en="Time · s">时长 · s</th><th data-en="Volume · mL">体积 · mL</th><th data-en="Net · g">净质量 · g</th><th data-en="Density · g/mL">密度 · g/mL</th><th data-en="Q · mL/min">流量 · mL/min</th><th data-en="Residual · mL/min">残差 · mL/min</th><th data-en="Remove">移除</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div class="line"><button id="add" data-en="+ Add trial">＋ 添加记录</button><span class="push"></span><button id="save" data-en="Export measurements CSV">导出测量 CSV</button></div>
+<p id="dataError" class="error" role="status"></p>
+<details><summary data-en="CSV fields and units">CSV 字段与单位</summary>
+<p data-en="UTF-8 CSV, up to 1,000 trials and 1 MB. Use decimal points. Keep the header. Mark every source as measured for your own readings or synthetic for simulated values. The source describes the data you declare. It is never independently verified.">每组最多 1000 条、1 MB。使用 UTF-8、英文逗号和小数点，保留表头。自测数据每行 source 填 measured，模拟数据填 synthetic。来源由填报者声明，未经独立核验。</p>
+<code id="schema"></code>
+<p data-en="Keep batch and unit identical on every row. Batch IDs may use letters, numbers, spaces, underscores, hyphens and dots. Start with a letter or number. Supply is in rpm, mm/min or %. Use positive values. Net mass excludes the container. Density must be for the same batch.">各行批次和单位须一致。批次标识可含中英文、数字、空格、下划线、连字符和点，以字母、汉字或数字开头。供料单位为 rpm、mm/min 或 %。数值须为正。质量应扣除容器，密度须取自同批材料。</p>
+</details>
+</section>
+<div class="cols">
+<section>
+<h2><b>02</b><span data-en="Fit the flow curve">拟合供料与流量</span></h2>
+<p class="note" data-en="Each trial has equal weight. Residuals equal recorded flow minus fitted flow. Check the spread before using an estimate.">按每次试验等权拟合。残差等于记录流量减去拟合流量，请先核对偏差。</p>
+<p id="fitNote" role="status"></p>
+<div id="fitPanel" hidden>
+<strong id="formula"></strong>
+<svg id="graph" viewBox="0 0 440 232" role="img"></svg>
+<dl><div><dt>R²</dt><dd id="r2"></dd></div><div><dt>RMSE</dt><dd id="rmse"></dd></div>
+<div><dt data-en="Supply range">供料档位范围</dt><dd id="uRange"></dd></div><div><dt data-en="Interpolation range">可反算流量范围</dt><dd id="qRange"></dd></div></dl>
+<p class="note" data-en="Green is the linear fit. Dots are records. The dashed line marks the target. Interpolation uses the intersection of fitted flow and recorded setting means. The upper limit does not establish a safe QMax.">绿色为拟合线，圆点为记录，虚线标示区间内的目标流量。反算范围取拟合流量区间与各档平均流量区间的交集。上限不能作为已验证的 QMax。</p>
+</div>
+</section>
+<section id="wall">
+<h2><b>03</b><span data-en="Estimate a straight wall">单壁直线试算</span></h2>
+<p class="note" data-en="For Mode 7 in Grasshopper, measure the steady central 100 mm of the 200 mm line. Use Modes 8 and 9 to inspect turns and loops separately.">Grasshopper 模式 7 的直线长 200 mm，取中央 100 mm 恒速段单独测量。模式 8 和 9 分别观察往返和闭环。</p>
+<div class="fields">
+<label class="wide"><span data-en="Cross-section">截面模型</span><select id="profile">
+<option value="0" data-en="Ellipse">椭圆</option><option value="1" data-en="Rounded rectangle">圆端矩形</option><option value="2" data-en="Rectangle">矩形</option></select></label>
+<label><span data-en="Height H · mm">层高 H · mm</span><input id="h" inputmode="decimal" value="4"></label>
+<label><span data-en="Width W · mm">线宽 W · mm</span><input id="w" inputmode="decimal" value="12"></label>
+<label><span data-en="Path L · mm">全长 L · mm</span><input id="length" inputmode="decimal" value="200"></label>
+<label><span data-en="Feed F · mm/min">进给 F · mm/min</span><input id="feed" inputmode="decimal" value="900"></label>
+<label class="wide check"><input type="checkbox" id="override"><span data-en="Use a separate wall sample for AreaMM2">用独立取样段换算 AreaMM2</span></label>
+<label class="sample" hidden><span data-en="Sample length · mm">取样长度 · mm</span><input id="sampleLength" inputmode="decimal" value="100"></label>
+<label class="sample" hidden><span data-en="Sample volume · mL">取样体积 · mL</span><input id="sampleVolume" inputmode="decimal"></label>
+</div>
+<p id="areaHint" class="note"></p><p id="wallError" class="error" role="status"></p>
+<div id="estimate" class="estimate">
+<dl><div><dt data-en="Effective area">等效截面积</dt><dd id="area"></dd></div><div><dt data-en="Full volume">全程体积</dt><dd id="volume"></dd></div>
+<div><dt data-en="Constant-feed time">匀速用时</dt><dd id="seconds"></dd></div><div><dt data-en="Target Q">目标流量 Q</dt><dd id="target"></dd></div></dl>
+<div class="line"><b class="push" id="settingLabel"></b><output id="setting"></output></div>
+<p class="note" id="boundNote" role="status"></p>
+</div>
+</section>
+</div>
+<div id="reportBar" class="line"><span id="reportOrigin"></span><p class="note push" data-en="The report includes source, records, residuals and estimates. No machine commands are generated.">报告保留来源、记录、残差和试算值，不生成设备指令。</p><button id="report" class="primary" data-en="Export report JSON">导出报告 JSON</button></div>
+</main>
+<footer><strong>CoilPath · Jitong-LI</strong><span class="push" data-en="Noncommercial use under LICENSE">按 LICENSE 非商用使用</span><span data-en="Static estimates only. Verify with your own setup.">仅作静态估算，请在对应工况下独立验证。</span></footer>
+<script>
+'use strict';
+// CoilPath · Jitong-LI · https://github.com/Jitong-LI/CoilPath
+// Noncommercial use under LICENSE. Keep the attribution and mark changes.
+const $=id=>document.getElementById(id);
+let en=false,previous=null,current=null,readId=0;
+const t=(cn,eng)=>en?eng:cn;
+const label=(id,value)=>{$(id).textContent=value};
+const fmt=x=>Number(x.toPrecision(7)).toString();
+const schema='source,batch,unit,setting,duration_s,volume_ml,net_mass_g,density_g_ml';
+const units=['rpm','mm/min','%'];
+const positive=x=>Number.isFinite(x)&&x>0;
+const need=(ok,cn,eng)=>{if(!ok)throw new Error(t(cn,eng))};
+const batchOK=name=>/^[\p{L}\p{N}][\p{L}\p{N}._ -]{0,63}$/u.test(name);
+const blank=()=>['','','','',''];
+const empty=()=>({source:'measured',batch:'',unit:'rpm',rows:[blank(),blank(),blank()]});
+let draft=empty();
+function number(text){
+ const n=Number(text);
+ need(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)&&positive(n),
+   '请输入有限的正数，用小数点表示小数。','Use positive finite numbers with decimal points.');
+ return n;
+}
+function observation(row,unit,i){
+ try{
+   const [u,seconds,v,m,rho]=row;
+   const setting=number(u),duration_s=number(seconds);
+   need(unit!=='%'||setting<=100,'百分比不能超过 100。','Percentage cannot exceed 100.');
+   need(v?(!m&&!rho):(m&&rho),'请填写体积，或同时填写净质量和密度。','Enter volume alone or enter both net mass and density.');
+   const net_mass_g=m?number(m):null,density_g_ml=rho?number(rho):null;
+   const volume_ml=v?number(v):net_mass_g/density_g_ml;
+   const q_ml_min=volume_ml/duration_s*60;
+   need(positive(volume_ml)&&positive(q_ml_min),'换算结果超出范围。','Conversion out of range.');
+   return {setting,duration_s,volume_ml,net_mass_g,density_g_ml,method:v?'volume':'mass',q_ml_min};
+ }catch(error){throw Error(t('第 '+(i+1)+' 行 · ','Row '+(i+1)+' · ')+error.message)}
+}
+function checkData(data){
+ need(batchOK(data.batch),'请填写以文字或数字开头的批次标识，最多 64 个字符。','Use a batch ID starting with a letter or digit, up to 64 characters.');
+ need(units.includes(data.unit),'供料单位无效。','Invalid supply unit.');
+ need(data.rows.length>0,'请至少填写一条记录。','Enter at least one trial.');
+ return data.rows.map((row,i)=>observation(row,data.unit,i));
+}
+function csv(data){
+ const lines=data.rows.map(row=>[data.source,data.batch,data.unit,...row].join(','));
+ return [schema,...lines].join('\r\n')+'\r\n';
+}
+function parseMeasurements(text){
+ // The schema forbids commas, quotes and line breaks inside every field.
+ // Simple quoted cells, UTF-8 BOM and spreadsheet line endings are accepted.
+ const columns=line=>line.split(',').map(v=>v.trim().replace(/^"([^"]*)"$/,'$1').trim());
+ const lines=text.replace(/^\uFEFF/,'').trimEnd().split(/\r\n?|\n/);
+ need(columns(lines.shift()).join(',')===schema,'表头不符，请使用测量模板。','Use the measurement template header.');
+ need(lines.length>0&&lines.length<=1000,'请提供 1 到 1000 条记录。','Supply 1 to 1,000 trials.');
+ const data={rows:[]};
+ for(const line of lines){
+   const [source,batch,unit,...row]=columns(line);
+   need(row.length===5,'每行须有 8 列。','Each row must have 8 columns.');
+   need(source==='measured'||source==='synthetic','来源只接受 measured 或 synthetic。','Source must be measured or synthetic.');
+   if(!data.rows.length)Object.assign(data,{source,batch,unit});
+   need(source===data.source&&batch===data.batch&&unit===data.unit,
+     '不能混合来源、批次或供料单位。','Do not mix sources, batches or supply units.');
+   data.rows.push(row);
+ }
+ checkData(data);
+ return data;
+}
+function fit(rows){
+ const groups=new Map();
+ for(const {setting:x,q_ml_min:y} of rows){
+   const g=groups.get(x)||{n:0,mean:0};
+   g.mean+=(y-g.mean)/++g.n;groups.set(x,g);
+ }
+ const levels=Array.from(groups.keys()).sort((a,b)=>a-b);
+ need(levels.length>=3,'至少需要三个不同的供料档位。','At least three distinct supply settings are required.');
+ const means=levels.map(x=>groups.get(x).mean);
+ need(means.every((y,i)=>i===0||y>means[i-1]),'各档平均流量须随供料档位严格递增，请复核测量。','Setting means must increase strictly. Review the trials.');
+ const n=rows.length;
+ // Use translated coordinates for the centred moments. This also avoids
+ // losing the intercept to cancellation on exactly linear reference data.
+ const xr=rows[0].setting,yr=rows[0].q_ml_min;
+ const x0=rows.reduce((sum,r)=>sum+(r.setting-xr)/n,0),y0=rows.reduce((sum,r)=>sum+(r.q_ml_min-yr)/n,0);
+ let xx=0,xy=0,yy=0;
+ for(const r of rows){
+   const dx=r.setting-xr-x0,dy=r.q_ml_min-yr-y0;
+   xx+=dx*dx;xy+=dx*dy;yy+=dy*dy;
+ }
+ const a=xy/xx,b=(yr-a*xr)+(y0-a*x0);
+ const u_min=levels[0],u_max=levels.at(-1);
+ const q0=a*u_min+b,q1=a*u_max+b;
+ const bounds=decimalBounds(rows,u_min,u_max);
+ const q_min=readFlow(bounds.low),q_max=readFlow(bounds.high);
+ need(positive(a)&&positive(q0)&&positive(q1)&&q_max>q_min&&Number.isFinite(yy),
+   '拟合不适用，检查范围、低档死区和单位。','Invalid fit. Check range, low-end dead zone and units.');
+ let sse=0;
+ const trials=rows.map(r=>{
+   const fitted_ml_min=a*r.setting+b,residual_ml_min=r.q_ml_min-fitted_ml_min;
+   sse+=residual_ml_min**2;
+   return {...r,fitted_ml_min,residual_ml_min};
+ });
+ const r2=1-sse/yy,rmse_ml_min=Math.sqrt(sse/n);
+ need([r2,rmse_ml_min].every(Number.isFinite),'拟合数值溢出。','Numerical overflow in fit.');
+ const model={a,b,r2,rmse_ml_min,u_min,u_max,q_min,q_max,trials};
+ // Internal precision for comparisons. The UI and JSON share the same rounded bounds.
+ limits.set(model,bounds);
+ return model;
+}
+// Binary rounding alone can shift an inclusive limit past the decimal input.
+// Compare both endpoint means and the fitted line in decimal fixed point.
+// 350 places leave 26 guard digits even for the smallest positive Number.
+const S=10n**350n,limits=new WeakMap();
+function dec(v){
+ const [digits,exponent='0']=String(v).split('e');
+ const [whole,frac='']=digits.split('.');
+ return BigInt(whole+frac)*10n**BigInt(350+Number(exponent)-frac.length);
+}
+function readFlow(q){return Number(String(q)+'e-350')}
+function decimalBounds(rows,u_min,u_max){
+ let x=0n,y=0n,xx=0n,xy=0n,lo=0n,hi=0n,nlo=0n,nhi=0n;
+ for(const row of rows){
+   const u=dec(row.setting),t=dec(row.duration_s);
+   const q=row.method==='mass'?60n*dec(row.net_mass_g)*S*S/(dec(row.density_g_ml)*t):
+     60n*dec(row.volume_ml)*S/t;
+   x+=u;y+=q;xx+=u*u;xy+=u*q;
+   if(row.setting===u_min){lo+=q;nlo++}
+   if(row.setting===u_max){hi+=q;nhi++}
+ }
+ // Algebraic OLS evaluated at each endpoint, with one final integer division.
+ const n=BigInt(rows.length),D=n*xx-x*x;
+ const fitted=u=>(y*xx-x*xy+dec(u)*(n*xy-x*y))/D;
+ const first=fitted(u_min),last=fitted(u_max);
+ return {low:first>lo/nlo?first:lo/nlo,high:last<hi/nhi?last:hi/nhi};
+}
+function decimalTarget(h,w,F,profile,sample){
+ const H=dec(h),W=dec(w),feed=dec(F),pi=dec(Math.PI);
+ if(sample)return dec(sample.volume_ml)*feed/dec(sample.length_mm);
+ const area=profile===2?W*H:profile===0?pi*W*H/(4n*S):H*(W-H)+pi*H*H/(4n*S);
+ return area*feed/(1000n*S*S);
+}
+function predict(model){
+ const h=number($('h').value.trim()),w=number($('w').value.trim());
+ const L=number($('length').value.trim()),F=number($('feed').value.trim());
+ const profile=+$('profile').value;
+ need(profile!==1||w>=h,'圆端矩形要求线宽不小于层高。','Rounded rectangles require width ≥ height.');
+ const geometric=profile===0?Math.PI*w*h/4:profile===1?h*(w-h)+Math.PI*h*h/4:w*h;
+ let area=geometric,sample=null;
+ if($('override').checked){
+   const length_mm=number($('sampleLength').value.trim()),volume_ml=number($('sampleVolume').value.trim());
+   need(length_mm<=L,'取样长度不能超过全长。','Sample length cannot exceed path length.');
+   sample={length_mm,volume_ml};area=volume_ml*1000/length_mm;
+ }
+ const q=decimalTarget(h,w,F,profile,sample),bounds=limits.get(model);
+ const target_ml_min=readFlow(q),volume_ml=area*L/1000,seconds=L/F*60;
+ need([geometric,area,target_ml_min,volume_ml,seconds].every(positive),'计算结果超出范围。','Calculation out of range.');
+ let setting=null;
+ // Invert only within both the observed means and the fitted segment.
+ // Bound integer-division roundoff to the last guard places. Never apply a
+ // tolerance in displayed mL/min that could hide a genuinely different input.
+ const guard=model?BigInt(model.trials.length):0n;
+ if(bounds&&q>=bounds.low-guard&&q<=bounds.high+guard){
+   const u=(target_ml_min-model.b)/model.a;
+   if(positive(u))setting=Math.max(model.u_min,Math.min(model.u_max,u));
+ }
+ return {profile,height_mm:h,width_mm:w,length_mm:L,feed_mm_min:F,sample,
+   geometric_mm2:geometric,effective_mm2:area,volume_ml,seconds,target_ml_min,setting};
+}
+function plot(f,prediction,unit){
+ const svg=$('graph');svg.replaceChildren();
+ const add=(name,attrs,text)=>{
+   const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+   for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+   if(text!==undefined)el.textContent=text;
+   svg.append(el);
+ };
+ const line=(x1,y1,x2,y2,stroke,width=1,dash='none')=>add('line',{x1,y1,x2,y2,stroke,'stroke-width':width,'stroke-dasharray':dash});
+ const caption=(x,y,text,anchor='middle')=>add('text',{x,y,fill:'#465c55','font-size':12,'text-anchor':anchor},text);
+ const peak=Math.max(f.a*f.u_max+f.b,...f.trials.map(r=>r.q_ml_min));
+ const x=u=>65+349*((u-f.u_min)/(f.u_max-f.u_min)),y=q=>187-146*(q/peak);
+ svg.setAttribute('aria-label',t('供料档位与流量的线性拟合','Linear fit of flow against supply setting'));
+ for(let k=0;k<=4;k++){
+   const h=peak*(k/4);
+   line(65,y(h),414,y(h),'#d4d9cb');
+   caption(57,y(h)+4,Number(h.toPrecision(3)),'end');
+ }
+ caption(12,19,'Q · mL/min','start');
+ caption(416,222,t('供料 ','Supply ')+unit,'end');
+ for(let i=0;i<=4;i++){
+   const u=f.u_min+(f.u_max-f.u_min)*(i/4);
+   caption(x(u),205,Number(u.toPrecision(4)));
+ }
+ line(65,y(f.a*f.u_min+f.b),414,y(f.a*f.u_max+f.b),'#176252',2.4);
+ if(prediction?.setting!=null){
+   const px=x(prediction.setting),py=y(prediction.target_ml_min);
+   line(65,py,px,py,'#93421d',1.6,'5 4');line(px,py,px,187,'#93421d',1.6,'5 4');
+   add('circle',{cx:px,cy:py,r:6,fill:'none',stroke:'#93421d','stroke-width':2});
+ }
+ for(const r of f.trials)add('circle',{cx:x(r.setting),cy:y(r.q_ml_min),r:4.4,fill:'#b85530',stroke:'#fff','stroke-width':1.3});
+ if(draft.source==='synthetic')caption(415,19,t('合成示例','SYNTHETIC'),'end');
+}
+function update(){
+ const demo=draft.source==='synthetic';
+ document.body.classList.toggle('demo',demo);
+ const source=demo?t('合成演示 · 非实测','Synthetic demo · No measurements'):
+   t('用户填报 · 未核验','User measurements · Unverified');
+ label('origin',source);label('reportOrigin',source);label('settingLabel',demo?t('演示档位','Demo setting'):t('反算候选档位','Estimated setting'));
+ label('settingCol',t('供料 · ','Supply · ')+draft.unit);
+ const hasData=draft.rows.some(r=>r.some(Boolean));
+ $('unit').disabled=hasData;
+ $('add').disabled=draft.rows.length>=1000;
+ label('dataError','');label('wallError','');label('fitNote','');
+ let records=null,model=null,prediction=null;
+ try{records=checkData(draft)}
+ catch(e){if(hasData)label('dataError',e.message)}
+ $('save').disabled=!records;
+ if(records){
+   try{model=fit(records)}catch(e){label('fitNote',e.message)}
+ }else label('fitNote',t('填写批次和测量记录，或选择「试用合成数据」。','Fill in the batch and trials, or try the synthetic demo.'));
+ for(const [i,row] of Array.from($('rows').children).entries()){
+   let q='—';
+   const filled=draft.rows[i].some(Boolean);
+   if(filled){
+     try{q=fmt(observation(draft.rows[i],draft.unit,i).q_ml_min)}catch{}
+   }
+   row.setAttribute('aria-invalid',String(filled&&q==='—'));
+   row.children[6].textContent=q;
+   row.children[7].textContent=model?fmt(model.trials[i].residual_ml_min):'—';
+ }
+ const sample=$('override').checked;
+ document.querySelectorAll('.sample').forEach(el=>el.hidden=!sample);
+ label('areaHint',sample?t('AreaMM2 = 1000 × 取样体积 ÷ 取样长度。取样须与当前批次、截面和进给匹配。','AreaMM2 = 1,000 × sample volume / sample length. Match the current batch, profile and feed.'):
+   t('几何估算时，Grasshopper 的 AreaMM2 留 0。','For geometric estimates leave AreaMM2 at 0 in Grasshopper.'));
+ try{prediction=predict(model)}catch(e){label('wallError',e.message)}
+ $('estimate').hidden=!prediction;
+ label('setting','—');label('boundNote','');
+ if(prediction){
+   label('area',fmt(prediction.effective_mm2)+' mm²');label('volume',fmt(prediction.volume_ml)+' mL');
+   label('seconds',fmt(prediction.seconds)+' s');label('target',fmt(prediction.target_ml_min)+' mL/min');
+   if(prediction.setting!=null)label('setting',fmt(prediction.setting)+' '+draft.unit);
+   else label('boundNote',model?t('目标流量超出可反算区间。请补测相应范围，不作外推。','Target outside the interpolation range. Add trials in that range. No extrapolation.'):
+     t('先完成有效拟合。','Complete a valid fit first.'));
+ }
+ $('fitPanel').hidden=!model;
+ if(model){
+   label('formula','Q = '+fmt(model.a)+' × u '+(model.b<0?'−':'+')+' '+fmt(Math.abs(model.b)));
+   label('r2',fmt(model.r2));label('rmse',fmt(model.rmse_ml_min)+' mL/min');
+   label('uRange',fmt(model.u_min)+' – '+fmt(model.u_max)+' '+draft.unit);
+   label('qRange',fmt(model.q_min)+' – '+fmt(model.q_max)+' mL/min');
+   plot(model,prediction,draft.unit);
+ }else $('graph').replaceChildren();
+ current={records,model,prediction};
+ $('report').disabled=!model||!prediction;
+}
+function editTable(){
+ const body=$('rows');body.replaceChildren();
+ $('unit').value=draft.unit;$('batch').value=draft.batch;
+ $('undo').hidden=!previous;
+ const names=[t('供料','Supply'),t('时长','Seconds'),t('体积','Volume'),t('净质量','Net mass'),t('密度','Density')];
+ draft.rows.forEach((r,i)=>{
+   const tr=document.createElement('tr');body.append(tr);
+   tr.insertCell().textContent=i+1;
+   r.forEach((value,k)=>{
+     const el=document.createElement('input');
+     el.inputMode='decimal';el.value=value;
+     el.setAttribute('aria-label',(i+1)+' · '+names[k]);
+     el.oninput=()=>{r[k]=el.value.trim();update()};
+     tr.insertCell().append(el);
+   });
+   tr.insertCell();tr.insertCell();
+   const drop=document.createElement('button');
+   drop.textContent='×';drop.setAttribute('aria-label',t('移除第 '+(i+1)+' 行','Remove row '+(i+1)));
+   drop.onclick=()=>{draft.rows.splice(i,1);editTable()};
+   tr.insertCell().append(drop);
+ });
+ update();
+}
+function replace(next){
+ ++readId;
+ previous=draft;draft=next;
+ $('sampleVolume').value='';$('override').checked=false;
+ label('fileError','');editTable();
+}
+function download(name,data,type){
+ const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='CoilPath-'+name;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+$('new').onclick=()=>replace(empty());
+$('demo').onclick=()=>replace({source:'synthetic',batch:'Demo-01',unit:'rpm',rows:[
+ ['4','30','2','',''],['8','30','3','',''],['12','30','','8','2'],['40','30','11','',''],['80','30','21','','']
+]});
+$('undo').onclick=()=>{if(previous)replace(previous)};
+$('batch').oninput=()=>{draft.batch=$('batch').value.trim();$('sampleVolume').value='';update()};
+$('unit').onchange=()=>{draft.unit=$('unit').value;update()};
+$('add').onclick=()=>{
+ draft.rows.push(blank());editTable();
+ $('rows').lastElementChild.querySelector('input').focus();
+};
+$('wall').oninput=e=>{
+ if(['h','w','feed','profile'].includes(e.target.id))$('sampleVolume').value='';
+ update();
+};
+$('template').onclick=()=>download('measurements-template.csv',schema+'\r\n','text/csv');
+$('save').onclick=()=>{
+ if(current.records)download('measurements-'+draft.source+'.csv',csv(draft),'text/csv');
+};
+$('report').onclick=()=>{
+ if(!current.model||!current.prediction)return;
+ const {trials,...linear_fit}=current.model;
+ const report={schema:'coilpath.materials.v1',created_utc:new Date().toISOString(),
+   source:draft.source,notice:draft.source==='synthetic'?'SYNTHETIC DEMO':'USER-DECLARED, UNVERIFIED',
+   batch:draft.batch,setting_unit:draft.unit,model:'Q_mL_min = a * setting + b',
+   interval:'Intersection of fitted flow and setting means. No extrapolation. Not QMax.',
+   linear_fit,trials,single_wall:current.prediction};
+ download('calibration-'+draft.source+'.json',JSON.stringify(report,null,2),'application/json');
+};
+$('file').onchange=async event=>{
+ const file=event.target.files[0];if(!file)return;
+ const ticket=++readId;
+ try{
+   need(file.size<=1e6,'文件超过 1 MB。','File exceeds 1 MB.');
+   const text=await file.text();
+   if(ticket===readId)replace(parseMeasurements(text));
+ }catch(e){
+   if(ticket===readId)label('fileError',t('未导入，已保留现有记录。','Import failed. Previous entries kept. ')+e.message);
+ }
+ event.target.value='';
+};
+$('lang').onclick=()=>{
+ en=!en;document.documentElement.lang=t('zh-CN','en');
+ document.title='CoilPath · '+t('材料标定','Materials');label('lang',t('English','中文'));
+ for(const el of document.querySelectorAll('[data-en]')){
+   el.dataset.zh??=el.textContent;
+   el.textContent=t(el.dataset.zh,el.dataset.en);
+ }
+ if($('fileError').textContent)label('fileError',t('未导入，已保留现有记录。请检查文件。','Import failed. Previous entries kept. Check your file.'));
+ editTable();
+};
+label('schema',schema);
+editTable();
+</script></html>

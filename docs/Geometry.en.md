@@ -49,3 +49,33 @@ See the [integration guide](Integration.en.md) for CSV correspondence and units.
 The viewer checks the footer, stroke count, layer sequence, final height, turn spans, numeric CSV fields, overlap and volume relations. JOB contains a 32-digit text identifier derived from the job, the point count including positioning and the ramp segment count. The final CSV column job_id must match. Treat this value as text. Identical jobs may share the identifier. Legacy files show a notice. Motion alone can be inspected without its flow table. Both files are staged and read back before the CSV is placed and the motion file committed last. Failed writes trigger cleanup. Check for an orphan CSV after a power loss.
 
 SEAM_CHECK identifies the level pass by LAYER. LOW_MM measures the part of LOOP_MM within half a layer vertically and one line width laterally of the previous spiral at matched fractions of planar arc length. Use this as an inspection cue only. The preview limits the inner sweep according to curvature at tight turns to prevent inverted strips. Motion, nominal outer dimensions and volume calculations are unchanged. Physical deposition still requires validation.
+
+## Path analysis and segment CSV
+
+Open Preview.html and enter path analysis. Select a metric, jump to an extreme or inspect an individual layer and move. The analysis clock uses commanded feeds, without equipment delays or acceleration. The 50-section spiral vase has 49 numbered laps. Target volumes use the verified flow table if present. Missing ramp volumes are marked nominal. Temporary k changes on the turn chart do not modify the job.
+
+The midpoint of each deposition segment is compared to the nearest XY projection onto deposited segments of the preceding path layer. Ties use the latest deposition. Height and time are interpolated there. Overhang is measured from vertical. Overlap assumes locally parallel equal profiles. First-layer and travel gaps are blank. A distant match is not proof of support. Colors describe the current job, not validated material limits. CSV movement 0 is the positioning point. Time is in seconds, volume in mm³ and travel volume is zero.
+
+The GH script caches the last sections and seam plans by geometry, tolerance and height. CUT_RUN in the first Audit row counts reslicing. Double-click the group 06 slider to enter a layer number up to 20000. Exports always include the full job.
+
+## Height, seam and comparison
+
+Both switches in group 03 default to off. Export the baseline, either switch and their combination. In the viewer, load a job with its matching table when present, choose Add to compare, then repeat in the same tab. Comparisons stay in memory. Check strokes, travel, low pitch and local extrema before comparing time and volume. Time assumes commanded speeds without acceleration or delays.
+
+- Adaptive H requires Auto route and Spiral with at least eight consecutive eligible closed sections. Estimate maximum lateral displacement d using 24 samples each way. Equidistribute the cumulative weight 1 + 0.25d/(H + d), then intersect the original wall again. Preserve layer count, the first and final four spiral intervals, and the open region. Pitch stays within approximately 0.8 to 1.25 H. Sampling may miss details. A topology change stops calculation.
+- Ease seam needs at least five eligible rings followed by open sections. The final three turns progressively delay the rise from linear to quartic. Inspect these turns as well as the level lap. Pitch can still approach zero at the seam.
+- Export the full path volume CSV from the analysis view. The local area uses the actual rise per helical revolution. A measured area scales with the local to nominal area ratio. The peak area sets one job-wide feed limit. Ramp compensation applies after arcs. Travel has zero volume. Spacing and overhang are geometric estimates. Validate deposition on real samples.
+
+## Custom geometry
+
+Use Set Multiple Geometries on Geometry in group 01 or wire a curve list. Contours represent a single wall. Supply one horizontal simple curve per layer, separated by H. Contours are sorted by Z. Loops get consistent orientation, and open curves can alternate. There is no Brep edge to follow. Auto R uses zero, or set manual R to zero. Turn Adaptive H off. Long gaps still produce separate strokes.
+
+Raw polylines keep input order after flattening, start, direction and 3D vertices. Supply lines or curves with a lossless polyline representation. Each input becomes a separate stroke, even at coincident endpoints. Disable texture and adaptive changes. Local coordinates use four decimals in mm. Consecutive vertices lost to rounding block output. Records correspond to strokes. Descending and crossing paths are possible. Inspect clearances manually.
+
+## Images and waves
+
+1. Group 04 uses zero amplitude for the original shape. OFF in the image panel selects a sine wave. Waves set horizontal frequency. Twist is phase per layer, initially 10°. Enter one-based limits or 0 for an unrestricted end. Start with small displacements and allow for transition layers on spirals.
+2. Open [Texture.html](../Texture.html) with a local PNG or JPEG. Choose a 32, 64 or 128 pixel square grid. Double-click Image code and replace OFF with the copied line. Set twist to 0° to align rows. The bottom row starts at the first selected level. Horizontal position follows normalized path length. Bilinear interpolation uses grey 128 for zero, white for positive and black for negative amplitude.
+3. Enable Open texture to include open contours. Their reference direction follows lexicographic endpoint order so alternating paths use a consistent right normal. Relief fades at both ends. Turn arcs and ramps stay fixed. The spiral fades before the open rim. Local fold and missed component checks cannot detect all intersections, overhangs or collisions. Inspect the preview.
+
+On spirals, texture limits refer to printed turns. Unselected turns retain the original sampling. Boundary fading may reduce the peak on a single turn. Unselected planar polylines retain their corners. The preview adjusts section orientation and the inner display envelope at vertical reversals and sharp raw bends to prevent local strip crossings. This does not change the exported motion or rule out path self-intersections.

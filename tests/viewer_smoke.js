@@ -28,7 +28,15 @@
    }
    check(parse(samples[0].replace('; CoilPath ', '; SiltPath ')).pts.length>50,'legacy');
    for(const profile of [1,2]){
-     load(samples[0].replace('G21','; PROFILE '+profile+'\nG21'),4,'profile');
+     // Keep the former synthetic edit and require rejection. Its effective
+     // area, pairing data and checksum still describe an ellipse.
+     const current=job;
+     let refused=false;
+     try{load(samples[0].replace('G21','; PROFILE '+profile+'\nG21'),4,'profile')}
+     catch(e){refused=e.message==='point'}
+     check(refused&&job===current,'reject edited profile and retain current job');
+     load(profileExports[profile],4,'profile');
+     check(Math.abs(job.area-(profile===1?4+Math.PI:8))<1e-7,'matching exported area');
      check(job.profile===profile,'profile');
    }
    const upload=(...files)=>$('input').onchange({target:{files}});

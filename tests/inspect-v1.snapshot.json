@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "source": {"product":"CoilPath","version":"0.3.1","motion_file":"reference.gcode","flow_file":null},
+  "units": {"length":"mm","area":"mm2","volume":"mm3","time":"s","feed":"mm/min","flow":"mL/min","volume_per_length":"mm3/mm","angle":"deg","overlap":"%"},
+  "job": {
+    "id":"00000000000000000000000000000001","pairing":"not_required","kind":"OPEN","custom":null,
+    "group_type":"layer","raw_clearance":null,"slice_count":1,"group_count":1,"stroke_count":1,"movement_count":3,
+    "ramp_count":0,"turn_count":0,"adaptive":false,"ease_seam":false,"section_z_mm":null,
+    "origin_xyz_mm":[-7,1,2],
+    "section":{"profile_id":0,"height_mm":2,"width_mm":4,"effective_mm2":5,"measured_mm2":5,"gain":0.5,"cap_ml_min":null}
+  },
+  "bounds":{"min_xyz_mm":[0,0,0],"max_xyz_mm":[3,4,0]},
+  "totals":{"print_mm":7,"travel_mm":0,"duration_s":7,"volume_mm3":35,"nominal_mm3":35,"missing_ramp_table":false},
+  "seam_checks":[],
+  "risks":["xyz_only","geometric_estimates"],
+  "groups":[
+    {"number":1,"first":0,"last":2,"local_h_mm":2,"print_mm":7,"travel_mm":0,"duration_s":7,"volume_mm3":35,"nominal_mm3":35,"missing_ramp_table":false}
+  ],
+  "movements":[
+    {"index":0,"group":1,"stroke":1,"kind":"position","end_xyz_mm":[0,0,0],"length_mm":0,"feed_mm_min":120,"duration_s":0,"end_s":0,"local_h_mm":2,"effective_mm2":5,"target_mm3_per_mm":0,"target_ml_min":0,"volume_mm3":0,"nominal_mm3":0,"volume_source":"none","gap_mm":null,"offset_mm":null,"overhang_deg":null,"overlap_pct":null,"delay_s":null,"heading_change_deg":null},
+    {"index":1,"group":1,"stroke":1,"kind":"open","end_xyz_mm":[3,0,0],"length_mm":3,"feed_mm_min":60,"duration_s":3,"end_s":3,"local_h_mm":2,"effective_mm2":5,"target_mm3_per_mm":5,"target_ml_min":0.3,"volume_mm3":15,"nominal_mm3":15,"volume_source":"measured","gap_mm":null,"offset_mm":null,"overhang_deg":null,"overlap_pct":null,"delay_s":null,"heading_change_deg":null},
+    {"index":2,"group":1,"stroke":1,"kind":"open","end_xyz_mm":[3,4,0],"length_mm":4,"feed_mm_min":60,"duration_s":4,"end_s":7,"local_h_mm":2,"effective_mm2":5,"target_mm3_per_mm":5,"target_ml_min":0.3,"volume_mm3":20,"nominal_mm3":20,"volume_source":"measured","gap_mm":null,"offset_mm":null,"overhang_deg":null,"overlap_pct":null,"delay_s":null,"heading_change_deg":90}
+  ]
+}
